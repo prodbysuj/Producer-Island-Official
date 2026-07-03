@@ -123,6 +123,9 @@ export default function Home() {
         <span className={styles.footerMuted}>
           Tools for the modern producer
         </span>
+        <Link href="/terms-and-conditions" className={styles.footerLink}>
+          Terms and Conditions
+        </Link>
       </footer>
     </div>
   );

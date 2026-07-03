@@ -354,6 +354,17 @@
   color: #999;
 }
 
+.footerLink {
+  font-weight: 400;
+  color: #999;
+  text-decoration: none;
+}
+
+.footerLink:hover {
+  color: #333;
+  text-decoration: underline;
+}
+
 @media (max-width: 960px) {
   .page {
     padding: 3rem 1.5rem 3rem;
@@ -461,6 +472,10 @@
 
   .footer {
     border-color: #222;
+    color: #ccc;
+  }
+
+  .footerLink:hover {
     color: #ccc;
   }
 
