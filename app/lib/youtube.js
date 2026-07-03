@@ -205,7 +205,7 @@ export const MUSICIAN_KEYWORDS = [
   "ft.",
   "single",
   "album",
-  " ep ",
+  "ep",
   "out now",
   "mixtape",
   "rap",
@@ -214,20 +214,13 @@ export const MUSICIAN_KEYWORDS = [
   "drill",
   "r&b",
   "sertanejo",
-  "punjabi",
   "afrobeat",
   "reggaeton",
   "melodic",
   "piano",
   "guitar",
-  "soundcloud",
-  "spotify",
-  "apple music",
-  "stream",
   "music",
-  "beats",
-  "studio",
-  "official",
+  // Make sure "stream" is not present in this list
 ];
 
 export function scoreMusicianSignal({

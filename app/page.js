@@ -1,151 +1,129 @@
-"use client";
+import Link from "next/link";
+import styles from "./landing.module.css";
 
-import { useRef, useState } from "react";
-import styles from "./page.module.css";
-import {
-  extractVideoId,
-  getCommenterChannelIds,
-  getChannelBaseInfo,
-  enrichChannels,
-  YouTubeApiError,
-} from "./lib/youtube";
-import { formatApiError } from "./utils/formatters";
-import Header from "./components/Header";
-import ScanForm from "./components/ScanForm";
-import ResultsSection from "./components/ResultsSection";
+const TOOLS = [
+  {
+    href: "/artist-finder",
+    name: "Artist Finder",
+    tagline: "Discover musicians hiding in YouTube comments",
+    description:
+      "Scan any video's comment section, screen every commenter's channel, and surface the ones that are actually making music.",
+    badge: "Live",
+  },
+];
 
-const MAX_COMMENTS = 1001;
-const RECENT_UPLOADS = 20;
+const FEATURES = [
+  {
+    title: "Built for producers",
+    body: "Tools designed around the way producers actually find collaborators, talent, and inspiration.",
+  },
+  {
+    title: "Runs in your browser",
+    body: "Your API keys and data stay on your machine. Nothing is stored on a server.",
+  },
+  {
+    title: "Fast and focused",
+    body: "No bloat. Each tool does one job well and gets out of your way.",
+  },
+];
 
 export default function Home() {
-  const [apiKey, setApiKey] = useState("");
-  const [videoUrl, setVideoUrl] = useState("");
-  const [musicians, setMusicians] = useState([]);
-  const [running, setRunning] = useState(false);
-  const [status, setStatus] = useState("");
-  const [error, setError] = useState("");
-  const [progress, setProgress] = useState({ done: 0, total: 0 });
-
-  const abortRef = useRef(null);
-
-  async function handleGo(e) {
-    e.preventDefault();
-    setError("");
-    setMusicians([]);
-    setStatus("");
-    setProgress({ done: 0, total: 0 });
-
-    if (!apiKey.trim()) {
-      setError("Enter your YouTube Data API key.");
-      return;
-    }
-
-    let videoId;
-    try {
-      videoId = extractVideoId(videoUrl);
-    } catch (err) {
-      setError(err.message);
-      return;
-    }
-
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setRunning(true);
-
-    try {
-      setStatus(`Scanning comments on ${videoId}…`);
-      const channelIds = await getCommenterChannelIds({
-        apiKey,
-        videoId,
-        maxComments: MAX_COMMENTS,
-        signal: controller.signal,
-        onProgress: ({ scanned, uniqueChannels }) => {
-          setStatus(
-            `Scanned ${scanned} comments, found ${uniqueChannels} unique channels…`
-          );
-          setProgress({ done: scanned, total: MAX_COMMENTS });
-        },
-      });
-
-      if (!channelIds.length) {
-        setError(
-          "No commenter channels found — comments may be disabled on this video."
-        );
-        return;
-      }
-
-      setStatus("Fetching channel profiles…");
-      setProgress({ done: 0, total: channelIds.length });
-      const baseInfo = await getChannelBaseInfo({
-        apiKey,
-        channelIds,
-        onProgress: ({ done, total }) => {
-          setStatus(`Fetched profiles for ${done}/${total} channels…`);
-          setProgress({ done, total });
-        },
-      });
-
-      setStatus("Screening uploads for musician signals…");
-      setProgress({ done: 0, total: baseInfo.size });
-      const results = await enrichChannels({
-        apiKey,
-        baseInfoMap: baseInfo,
-        recentUploadsCount: RECENT_UPLOADS,
-        signal: controller.signal,
-        onProgress: ({ done, total }) => {
-          setStatus(`Screened ${done}/${total} channels…`);
-          setProgress({ done, total });
-        },
-      });
-
-      const found = results.filter((c) => c.isMusician);
-      setMusicians(found);
-      setStatus(
-        `Done — ${found.length} musician${found.length === 1 ? "" : "s"} found out of ${results.length} channels.`
-      );
-    } catch (err) {
-      if (err.name === "AbortError") {
-        setStatus("Scan stopped.");
-      } else if (err instanceof YouTubeApiError) {
-        setError(formatApiError(err));
-      } else {
-        setError(err.message || "Something went wrong during the scan.");
-      }
-    } finally {
-      setRunning(false);
-      abortRef.current = null;
-    }
-  }
-
-  function handleStop() {
-    abortRef.current?.abort();
-  }
-
   return (
-    <div className={styles.shell}>
-      <aside className={styles.left}>
-        <Header />
+    <div className={styles.page}>
+      <section className={styles.hero}>
+        <div className={styles.heroCopy}>
+          <span className={styles.kicker}>Producer Island</span>
+          <h1 className={styles.heroTitle}>
+            The toolkit for producers who move fast.
+          </h1>
+          <p className={styles.heroSubtitle}>
+            Producer Island is a growing collection of focused tools that help
+            you find talent, mine data, and build your next record — all from
+            the browser.
+          </p>
+          <div className={styles.heroActions}>
+            <Link href="/artist-finder" className={styles.primaryBtn}>
+              Launch Artist Finder
+            </Link>
+            <a href="#tools" className={styles.secondaryBtn}>
+              Explore tools
+            </a>
+          </div>
+        </div>
 
-        <ScanForm
-          apiKey={apiKey}
-          setApiKey={setApiKey}
-          videoUrl={videoUrl}
-          setVideoUrl={setVideoUrl}
-          running={running}
-          onSubmit={handleGo}
-          onStop={handleStop}
-          progress={progress}
-          status={status}
-          error={error}
-        />
+        <div className={styles.heroShowcase} aria-hidden>
+          <div className={styles.showcaseWindow}>
+            <div className={styles.showcaseTitleBar}>
+              <span className={styles.showcaseDot} />
+              <span className={styles.showcaseDot} />
+              <span className={styles.showcaseDot} />
+              <span className={styles.showcaseTitle}>Artist Finder</span>
+            </div>
+            <div className={styles.showcaseBody}>
+              <div className={styles.showcaseStatus}>
+                Scanned 1,001 comments — 3 musicians found
+              </div>
+              <div className={styles.showcaseProgress}>
+                <div className={styles.showcaseProgressFill} />
+              </div>
+              <div className={styles.showcaseRow}>
+                <span className={styles.showcaseAvatar}>♪</span>
+                <span className={styles.showcaseLines}>
+                  <span className={styles.showcaseLineWide} />
+                  <span className={styles.showcaseLineNarrow} />
+                </span>
+              </div>
+              <div className={styles.showcaseRow}>
+                <span className={styles.showcaseAvatar}>♫</span>
+                <span className={styles.showcaseLines}>
+                  <span className={styles.showcaseLineWide} />
+                  <span className={styles.showcaseLineNarrow} />
+                </span>
+              </div>
+              <div className={styles.showcaseRow}>
+                <span className={styles.showcaseAvatar}>♪</span>
+                <span className={styles.showcaseLines}>
+                  <span className={styles.showcaseLineWide} />
+                  <span className={styles.showcaseLineNarrow} />
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-        <p className={styles.footerNote}>
-          Calls the YouTube API directly from your browser. Your key never
-          leaves this page.
-        </p>
-      </aside>
+      <section id="tools" className={styles.tools}>
+        <h2 className={styles.sectionTitle}>Tools</h2>
+        <div className={styles.toolGrid}>
+          {TOOLS.map((tool) => (
+            <Link key={tool.href} href={tool.href} className={styles.toolCard}>
+              <div className={styles.toolHeader}>
+                <h3 className={styles.toolName}>{tool.name}</h3>
+                <span className={styles.toolBadge}>{tool.badge}</span>
+              </div>
+              <p className={styles.toolTagline}>{tool.tagline}</p>
+              <p className={styles.toolDescription}>{tool.description}</p>
+              <span className={styles.toolLink}>Open tool →</span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-      <ResultsSection musicians={musicians} running={running} />
+      <section className={styles.features}>
+        {FEATURES.map((feature) => (
+          <div key={feature.title} className={styles.featureCard}>
+            <h3 className={styles.featureTitle}>{feature.title}</h3>
+            <p className={styles.featureBody}>{feature.body}</p>
+          </div>
+        ))}
+      </section>
+
+      <footer className={styles.footer}>
+        <span>Producer Island</span>
+        <span className={styles.footerMuted}>
+          Tools for the modern producer
+        </span>
+      </footer>
     </div>
   );
 }

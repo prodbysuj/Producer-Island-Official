@@ -1,6 +1,22 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --nav-height: 3.5rem;
+  --accent: #6366f1;
+  --accent-2: #8b5cf6;
+  --accent-gradient: linear-gradient(135deg, #6366f1, #8b5cf6);
+  --accent-soft: rgba(99, 102, 241, 0.12);
+  --ring: rgba(99, 102, 241, 0.25);
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: inherit;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 120, 135, 0.35) transparent;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -24,6 +40,8 @@ body {
   min-height: 100%;
   display: flex;
   flex-direction: column;
+  /* Reserve space for the fixed navbar */
+  padding-top: var(--nav-height);
   color: var(--foreground);
   background: var(--background);
   font-family: Arial, Helvetica, sans-serif;
