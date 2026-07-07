@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./Navbar.module.css";
@@ -7,6 +8,7 @@ import styles from "./Navbar.module.css";
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/artist-finder", label: "Artist Finder" },
+  { href: "https://discord.gg/yDV4ueSyJB", label: "Community" },
 ];
 
 export default function Navbar() {
@@ -15,9 +17,14 @@ export default function Navbar() {
   return (
     <header className={styles.navbar}>
       <Link href="/" className={styles.brand}>
-        <span className={styles.logo} aria-hidden>
-          PI
-        </span>
+        <Image
+          src="/logo-v2.png"
+          alt=""
+          width={32}
+          height={32}
+          className={styles.logo}
+          priority
+        />
         <span className={styles.brandText}>Producer Island</span>
       </Link>
 
