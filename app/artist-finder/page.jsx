@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import styles from "../page.module.css";
 import {
   extractVideoId,
+  getVideoOwner,
   getCommenterChannelIds,
   getChannelBaseInfo,
   enrichChannels,
@@ -21,6 +22,7 @@ export default function ArtistFinder() {
   const [apiKey, setApiKey] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [musicians, setMusicians] = useState([]);
+  const [videoOwner, setVideoOwner] = useState(null);
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -32,6 +34,7 @@ export default function ArtistFinder() {
     e.preventDefault();
     setError("");
     setMusicians([]);
+    setVideoOwner(null);
     setStatus("");
     setProgress({ done: 0, total: 0 });
 
@@ -53,8 +56,12 @@ export default function ArtistFinder() {
     setRunning(true);
 
     try {
+      setStatus("Looking up the video's channel…");
+      const owner = await getVideoOwner({ apiKey, videoId });
+      setVideoOwner(owner);
+
       setStatus(`Scanning comments on ${videoId}…`);
-      const channelIds = await getCommenterChannelIds({
+      const allChannelIds = await getCommenterChannelIds({
         apiKey,
         videoId,
         maxComments: MAX_COMMENTS,
@@ -66,6 +73,10 @@ export default function ArtistFinder() {
           setProgress({ done: scanned, total: MAX_COMMENTS });
         },
       });
+
+      const channelIds = owner?.channelId
+        ? allChannelIds.filter((id) => id !== owner.channelId)
+        : allChannelIds;
 
       if (!channelIds.length) {
         setError(
@@ -131,6 +142,7 @@ export default function ArtistFinder() {
           setApiKey={setApiKey}
           videoUrl={videoUrl}
           setVideoUrl={setVideoUrl}
+          videoOwner={videoOwner}
           running={running}
           onSubmit={handleGo}
           onStop={handleStop}

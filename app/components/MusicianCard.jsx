@@ -1,7 +1,19 @@
 import styles from "../page.module.css";
 import { formatCount } from "../utils/formatters";
+import { MUSICIAN_TYPES } from "../lib/youtube";
+
+const TYPE_LABELS = Object.fromEntries(
+  MUSICIAN_TYPES.map(({ id, label }) => [id, label])
+);
 
 export default function MusicianCard({ channel }) {
+  const categoryMatches = channel.types?.flatMap((typeId) =>
+    (channel.matchedCategoryKeywords?.[typeId] || []).map((keyword) => ({
+      typeId,
+      keyword,
+    }))
+  );
+
   return (
     <a
       className={styles.card}
@@ -38,10 +50,22 @@ export default function MusicianCard({ channel }) {
               {channel.topViewedTitle}
             </p>
           )}
-        {channel.matchedKeywords?.length > 0 && (
+        {channel.types?.length > 0 && (
+          <div className={styles.typeTags}>
+            {channel.types.map((typeId) => (
+              <span key={typeId} className={styles.typeTag}>
+                {TYPE_LABELS[typeId]}
+              </span>
+            ))}
+          </div>
+        )}
+        {categoryMatches?.length > 0 && (
           <p className={styles.keywords}>
-            {channel.matchedKeywords.slice(0, 4).join(", ")}
-            {channel.matchedKeywords.length > 4 ? "…" : ""}
+            {categoryMatches
+              .slice(0, 4)
+              .map(({ typeId, keyword }) => `${TYPE_LABELS[typeId]}: ${keyword}`)
+              .join(" · ")}
+            {categoryMatches.length > 4 ? "…" : ""}
           </p>
         )}
       </div>

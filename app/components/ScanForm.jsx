@@ -6,6 +6,7 @@ export default function ScanForm({
   setApiKey,
   videoUrl,
   setVideoUrl,
+  videoOwner,
   running,
   onSubmit,
   onStop,
@@ -47,6 +48,20 @@ export default function ScanForm({
           onChange={(e) => setVideoUrl(e.target.value)}
         />
       </div>
+
+      {videoOwner && (
+        <p className={styles.videoOwner}>
+          Video channel:{" "}
+          <a
+            href={`https://www.youtube.com/channel/${videoOwner.channelId}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {videoOwner.channelTitle || "Unknown channel"}
+          </a>
+          {" · "}excluded from results
+        </p>
+      )}
 
       <div className={styles.actions}>
         {running ? (

@@ -2,9 +2,16 @@
 
 import { useMemo, useState } from "react";
 import styles from "../page.module.css";
+import { MUSICIAN_TYPES } from "../lib/youtube";
 import MusicianCard from "./MusicianCard";
 
+const TYPE_FILTERS = [
+  { id: "all", label: "All" },
+  ...MUSICIAN_TYPES.map(({ id, label }) => ({ id, label })),
+];
+
 const SORT_OPTIONS = [
+  { value: "signals-desc", label: "Most matching terms" },
   { value: "subs-desc", label: "Subscribers: high to low", field: "subscribers", dir: -1 },
   { value: "subs-asc", label: "Subscribers: low to high", field: "subscribers", dir: 1 },
   { value: "views-desc", label: "Views: high to low", field: "views", dir: -1 },
@@ -13,7 +20,26 @@ const SORT_OPTIONS = [
   { value: "videos-asc", label: "Videos: low to high", field: "videoCount", dir: 1 },
 ];
 
-function sortMusicians(musicians, sortValue) {
+function getSignalsSortLabel(typeFilter) {
+  if (typeFilter === "all") return "Most flag terms";
+  const type = TYPE_FILTERS.find((option) => option.id === typeFilter);
+  return `Most ${type?.label.toLowerCase() ?? "category"} terms`;
+}
+
+function getSignalCount(musician, typeFilter) {
+  if (typeFilter === "all") {
+    return musician.matchedKeywords?.length ?? 0;
+  }
+  return musician.matchedCategoryKeywords?.[typeFilter]?.length ?? 0;
+}
+
+function sortMusicians(musicians, sortValue, typeFilter) {
+  if (sortValue === "signals-desc") {
+    return [...musicians].sort(
+      (a, b) => getSignalCount(b, typeFilter) - getSignalCount(a, typeFilter)
+    );
+  }
+
   const option = SORT_OPTIONS.find((o) => o.value === sortValue);
   if (!option) return musicians;
 
@@ -32,11 +58,15 @@ function sortMusicians(musicians, sortValue) {
 
 export default function ResultsSection({ musicians, running }) {
   const [sortBy, setSortBy] = useState("subs-desc");
+  const [typeFilter, setTypeFilter] = useState("all");
 
-  const sorted = useMemo(
-    () => sortMusicians(musicians, sortBy),
-    [musicians, sortBy]
-  );
+  const visible = useMemo(() => {
+    const filtered =
+      typeFilter === "all"
+        ? musicians
+        : musicians.filter((m) => m.types?.includes(typeFilter));
+    return sortMusicians(filtered, sortBy, typeFilter);
+  }, [musicians, sortBy, typeFilter]);
 
   return (
     <main className={styles.right}>
@@ -45,38 +75,58 @@ export default function ResultsSection({ musicians, running }) {
 
         <div className={styles.resultsControls}>
           {musicians.length > 0 && (
-            <label className={styles.sortControl}>
-              <span className={styles.sortLabel}>Sort by</span>
-              <select
-                className={styles.sortSelect}
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-              >
-                {SORT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <>
+              <label className={styles.sortControl}>
+                <span className={styles.sortLabel}>Type</span>
+                <select
+                  className={styles.sortSelect}
+                  value={typeFilter}
+                  onChange={(e) => setTypeFilter(e.target.value)}
+                >
+                  {TYPE_FILTERS.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className={styles.sortControl}>
+                <span className={styles.sortLabel}>Sort by</span>
+                <select
+                  className={styles.sortSelect}
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                >
+                  {SORT_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.value === "signals-desc"
+                        ? getSignalsSortLabel(typeFilter)
+                        : option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
           )}
           <span className={styles.resultsCount}>
             {musicians.length
-              ? `${musicians.length} found`
+              ? `${visible.length} of ${musicians.length} shown`
               : "Run a scan to see results"}
           </span>
         </div>
       </div>
 
       <div className={styles.resultsList}>
-        {sorted.length === 0 ? (
+        {visible.length === 0 ? (
           <div className={styles.empty}>
             {running
               ? "Scanning…"
-              : "Musicians flagged by the algorithm will appear here."}
+              : musicians.length > 0
+                ? "No musicians match this type."
+                : "Musicians flagged by the algorithm will appear here."}
           </div>
         ) : (
-          sorted.map((channel) => (
+          visible.map((channel) => (
             <MusicianCard key={channel.channelId} channel={channel} />
           ))
         )}

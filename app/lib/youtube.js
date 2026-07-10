@@ -1,6 +1,14 @@
 // YouTube Data API v3 — comment scraping, channel enrichment, musician scoring.
 // Runs client-side with the user's own API key.
 
+import {
+  MUSICIAN_KEYWORDS,
+  PRODUCER_KEYWORDS,
+  RAPPER_KEYWORDS,
+  SINGER_KEYWORDS,
+  matchKeywords,
+} from "./keywords";
+
 const BASE = "https://www.googleapis.com/youtube/v3";
 
 export class YouTubeApiError extends Error {
@@ -57,12 +65,25 @@ export function extractVideoId(input) {
   if (host === "youtube.com") {
     const v = url.searchParams.get("v");
     if (v) return v;
-    const parts = url.pathname.split("/").filter(Boolean);
-    if (parts.length) return parts[parts.length - 1];
   }
   const parts = url.pathname.split("/").filter(Boolean);
   if (parts.length) return parts[parts.length - 1];
   throw new Error(`Could not extract a video ID from: ${input}`);
+}
+
+export async function getVideoOwner({ apiKey, videoId }) {
+  const data = await ytFetch("videos", {
+    key: apiKey,
+    part: "snippet",
+    id: videoId,
+  });
+  const snippet = data.items?.[0]?.snippet;
+  if (!snippet?.channelId) return null;
+  return {
+    channelId: snippet.channelId,
+    channelTitle: snippet.channelTitle || "",
+    videoTitle: snippet.title || "",
+  };
 }
 
 export async function getCommenterChannelIds({
@@ -188,39 +209,10 @@ export async function getTopViewedAmong({ apiKey, videoInfos }) {
   }
 }
 
-export const MUSICIAN_KEYWORDS = [
-  "prod",
-  "type beat",
-  "official video",
-  "official audio",
-  "lyrics",
-  "visualizer",
-  "freestyle",
-  "remix",
-  "acoustic",
-  "acústico",
-  "cover",
-  "instrumental",
-  "feat",
-  "ft.",
-  "single",
-  "album",
-  "ep",
-  "out now",
-  "mixtape",
-  "rap",
-  "hip hop",
-  "trap",
-  "drill",
-  "r&b",
-  "sertanejo",
-  "afrobeat",
-  "reggaeton",
-  "melodic",
-  "piano",
-  "guitar",
-  "music",
-  // Make sure "stream" is not present in this list
+export const MUSICIAN_TYPES = [
+  { id: "producer", label: "Producer", keywords: PRODUCER_KEYWORDS },
+  { id: "rapper", label: "Rapper", keywords: RAPPER_KEYWORDS },
+  { id: "singer", label: "Singer", keywords: SINGER_KEYWORDS },
 ];
 
 export function scoreMusicianSignal({
@@ -228,13 +220,28 @@ export function scoreMusicianSignal({
   mostRecentTitle,
   topViewedTitle,
 }) {
-  const text =
-    `${name || ""} || ${mostRecentTitle || ""} || ${topViewedTitle || ""}`.toLowerCase();
-  const matched = MUSICIAN_KEYWORDS.filter((word) => text.includes(word));
+  const text = `${name || ""} || ${mostRecentTitle || ""} || ${topViewedTitle || ""}`;
+
+  const matchedKeywords = matchKeywords(text, MUSICIAN_KEYWORDS);
+  const isMusician = matchedKeywords.length > 0;
+
+  const types = [];
+  const matchedCategoryKeywords = {};
+
+  for (const type of MUSICIAN_TYPES) {
+    const hits = matchKeywords(text, type.keywords);
+    if (hits.length > 0) {
+      types.push(type.id);
+      matchedCategoryKeywords[type.id] = hits;
+    }
+  }
+
   return {
-    isMusician: matched.length > 0,
-    matchedKeywords: matched,
-    strength: Math.min(matched.length, 5),
+    isMusician,
+    types,
+    matchedKeywords,
+    matchedCategoryKeywords,
+    strength: Math.min(matchedKeywords.length, 5),
   };
 }
 

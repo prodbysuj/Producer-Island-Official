@@ -67,6 +67,22 @@
   color: #999;
 }
 
+.videoOwner {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #666;
+}
+
+.videoOwner a {
+  color: #8b5cf6;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.videoOwner a:hover {
+  text-decoration: underline;
+}
+
 .inputRow {
   display: flex;
   gap: 0.5rem;
@@ -373,6 +389,24 @@
   color: #666;
 }
 
+.typeTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.typeTag {
+  padding: 0.15rem 0.45rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #6d28d9;
+  background: rgba(109, 40, 217, 0.1);
+  border-radius: 999px;
+}
+
 .keywords {
   margin-top: 0.35rem;
   font-size: 0.7rem;
@@ -430,6 +464,7 @@
 
   .subtitle,
   .hint,
+  .videoOwner,
   .resultsCount,
   .meta,
   .uploadLabel {
