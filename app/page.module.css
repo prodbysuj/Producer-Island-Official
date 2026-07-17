@@ -276,6 +276,110 @@
   box-shadow: 0 0 0 3px var(--ring);
 }
 
+.typeButtons {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.typeButton {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-family: inherit;
+  border: none;
+  border-radius: 8px;
+  background: #ede9fe;
+  color: #6d28d9;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.typeButton:hover {
+  background: #ddd6fe;
+}
+
+.typeButtonActive,
+.typeButtonActive:hover {
+  background: #5b21b6;
+  color: #fff;
+}
+
+.rangeInput {
+  width: 5.5rem;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.8125rem;
+  font-family: inherit;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  outline: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.rangeInput::placeholder {
+  color: #aaa;
+}
+
+.rangeInput:hover {
+  border-color: #bbb;
+}
+
+.rangeInput:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.rangeSlider {
+  position: relative;
+  width: 8rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.rangeSlider:active {
+  cursor: grabbing;
+}
+
+.rangeSliderTrack {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: #e5e5ea;
+}
+
+.rangeSliderFill {
+  position: absolute;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.rangeSliderHandle {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
 .resultsCount {
   font-size: 0.8125rem;
   color: #666;
@@ -546,17 +650,47 @@
     color: #777;
   }
 
-  .sortSelect {
+  .sortSelect,
+  .rangeInput {
     background: #1a1a1a;
     border-color: #333;
     color: #ededed;
   }
 
-  .sortSelect:hover {
+  .rangeInput::placeholder {
+    color: #555;
+  }
+
+  .rangeSliderTrack {
+    background: #333;
+  }
+
+  .rangeSliderHandle {
+    background: #1a1a1a;
+  }
+
+  .typeButton {
+    background: rgba(139, 92, 246, 0.16);
+    color: #c4b5fd;
+  }
+
+  .typeButton:hover {
+    background: rgba(139, 92, 246, 0.28);
+  }
+
+  .typeButtonActive,
+  .typeButtonActive:hover {
+    background: #6d28d9;
+    color: #fff;
+  }
+
+  .sortSelect:hover,
+  .rangeInput:hover {
     border-color: #555;
   }
 
-  .sortSelect:focus {
+  .sortSelect:focus,
+  .rangeInput:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--ring);
   }

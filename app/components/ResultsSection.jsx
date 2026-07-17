@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import styles from "../page.module.css";
 import { MUSICIAN_TYPES } from "../lib/youtube";
 import MusicianCard from "./MusicianCard";
@@ -56,41 +56,172 @@ function sortMusicians(musicians, sortValue, typeFilter) {
   });
 }
 
+function clamp(value, lo, hi) {
+  return Math.min(Math.max(value, lo), hi);
+}
+
+// Round to 2 significant figures so dragged values look clean (e.g. 1300, not 1287).
+function roundNice(value) {
+  if (value < 100) return Math.round(value);
+  const magnitude = 10 ** (Math.floor(Math.log10(value)) - 1);
+  return Math.round(value / magnitude) * magnitude;
+}
+
 export default function ResultsSection({ musicians, running }) {
   const [sortBy, setSortBy] = useState("subs-desc");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [minSubs, setMinSubs] = useState("");
+  const [maxSubs, setMaxSubs] = useState("");
+
+  // Upper bound for the drag bar: the biggest subscriber count in the results.
+  const sliderMax = useMemo(() => {
+    const counts = musicians
+      .map((m) => Number(m.subscribers))
+      .filter(Number.isFinite);
+    return Math.max(1000, ...counts);
+  }, [musicians]);
+
+  // The bar uses a log scale (0–100) so small channels aren't crammed
+  // into the first pixel next to million-subscriber ones.
+  const toPos = (value) =>
+    (Math.log(value + 1) / Math.log(sliderMax + 1)) * 100;
+  const toValue = (pos) =>
+    roundNice(Math.exp((pos / 100) * Math.log(sliderMax + 1)) - 1);
+
+  const minPos = minSubs === "" ? 0 : clamp(toPos(Number(minSubs)), 0, 100);
+  const maxPos = maxSubs === "" ? 100 : clamp(toPos(Number(maxSubs)), 0, 100);
+
+  function handleMinDrag(rawPos) {
+    const pos = Math.min(Number(rawPos), maxPos);
+    setMinSubs(pos <= 0 ? "" : String(toValue(pos)));
+  }
+
+  function handleMaxDrag(rawPos) {
+    const pos = Math.max(Number(rawPos), minPos);
+    setMaxSubs(pos >= 100 ? "" : String(toValue(pos)));
+  }
+
+  // One bar, two handles: on press, grab whichever handle is closest to
+  // the pointer and drag it until release.
+  const sliderRef = useRef(null);
+  const draggingRef = useRef(null);
+
+  function posFromPointer(e) {
+    const rect = sliderRef.current.getBoundingClientRect();
+    return clamp(((e.clientX - rect.left) / rect.width) * 100, 0, 100);
+  }
+
+  function handleSliderPointerDown(e) {
+    const pos = posFromPointer(e);
+    draggingRef.current =
+      Math.abs(pos - minPos) <= Math.abs(pos - maxPos) ? "min" : "max";
+    e.currentTarget.setPointerCapture(e.pointerId);
+    handleSliderPointerMove(e);
+  }
+
+  function handleSliderPointerMove(e) {
+    if (!draggingRef.current) return;
+    const pos = posFromPointer(e);
+    if (draggingRef.current === "min") handleMinDrag(pos);
+    else handleMaxDrag(pos);
+  }
+
+  function handleSliderPointerUp() {
+    draggingRef.current = null;
+  }
 
   const visible = useMemo(() => {
-    const filtered =
-      typeFilter === "all"
-        ? musicians
-        : musicians.filter((m) => m.types?.includes(typeFilter));
+    const min = minSubs === "" ? null : Number(minSubs);
+    const max = maxSubs === "" ? null : Number(maxSubs);
+
+    const filtered = musicians.filter((m) => {
+      if (typeFilter !== "all" && !m.types?.includes(typeFilter)) return false;
+      if (min === null && max === null) return true;
+      const subs = Number(m.subscribers);
+      // Channels with hidden subscriber counts are excluded when a range is set.
+      if (!Number.isFinite(subs)) return false;
+      if (min !== null && subs < min) return false;
+      if (max !== null && subs > max) return false;
+      return true;
+    });
     return sortMusicians(filtered, sortBy, typeFilter);
-  }, [musicians, sortBy, typeFilter]);
+  }, [musicians, sortBy, typeFilter, minSubs, maxSubs]);
 
   return (
     <main className={styles.right}>
+      {/* ===== Header: title + filter/sort controls ===== */}
       <div className={styles.resultsHeader}>
         <h2 className={styles.resultsTitle}>Musicians</h2>
 
         <div className={styles.resultsControls}>
           {musicians.length > 0 && (
             <>
-              <label className={styles.sortControl}>
+              {/* --- Type filter (All / Producer / Rapper / Singer) --- */}
+              <div className={styles.sortControl}>
                 <span className={styles.sortLabel}>Type</span>
-                <select
-                  className={styles.sortSelect}
-                  value={typeFilter}
-                  onChange={(e) => setTypeFilter(e.target.value)}
-                >
+                <div className={styles.typeButtons}>
                   {TYPE_FILTERS.map((option) => (
-                    <option key={option.id} value={option.id}>
+                    <button
+                      key={option.id}
+                      type="button"
+                      className={`${styles.typeButton} ${
+                        typeFilter === option.id ? styles.typeButtonActive : ""
+                      }`}
+                      onClick={() => setTypeFilter(option.id)}
+                    >
                       {option.label}
-                    </option>
+                    </button>
                   ))}
-                </select>
-              </label>
-              <label className={styles.sortControl}>
+                </div>
+              </div>
+              {/* --- Subscriber range: min input, drag bar, max input --- */}
+              <div className={styles.sortControl}>
+                <span className={styles.sortLabel}>Subs</span>
+                <input
+                  className={styles.rangeInput}
+                  type="number"
+                  min="0"
+                  placeholder="Min"
+                  value={minSubs}
+                  onChange={(e) => setMinSubs(e.target.value)}
+                  aria-label="Minimum subscribers"
+                />
+                <div
+                  className={styles.rangeSlider}
+                  ref={sliderRef}
+                  onPointerDown={handleSliderPointerDown}
+                  onPointerMove={handleSliderPointerMove}
+                  onPointerUp={handleSliderPointerUp}
+                  aria-label="Subscriber range slider"
+                >
+                  <div className={styles.rangeSliderTrack} />
+                  <div
+                    className={styles.rangeSliderFill}
+                    style={{
+                      left: `${minPos}%`,
+                      width: `${maxPos - minPos}%`,
+                    }}
+                  />
+                  <div
+                    className={styles.rangeSliderHandle}
+                    style={{ left: `${minPos}%` }}
+                  />
+                  <div
+                    className={styles.rangeSliderHandle}
+                    style={{ left: `${maxPos}%` }}
+                  />
+                </div>
+                <input
+                  className={styles.rangeInput}
+                  type="number"
+                  min="0"
+                  placeholder="Max"
+                  value={maxSubs}
+                  onChange={(e) => setMaxSubs(e.target.value)}
+                  aria-label="Maximum subscribers"
+                />
+                {/* --- Sort dropdown --- */}
+                <label className={styles.sortControl}>
                 <span className={styles.sortLabel}>Sort by</span>
                 <select
                   className={styles.sortSelect}
@@ -106,8 +237,10 @@ export default function ResultsSection({ musicians, running }) {
                   ))}
                 </select>
               </label>
+              </div>
             </>
           )}
+          {/* --- Results count pill --- */}
           <span className={styles.resultsCount}>
             {musicians.length
               ? `${visible.length} of ${musicians.length} shown`
@@ -116,13 +249,14 @@ export default function ResultsSection({ musicians, running }) {
         </div>
       </div>
 
+      {/* ===== Results: musician cards, or empty state ===== */}
       <div className={styles.resultsList}>
         {visible.length === 0 ? (
           <div className={styles.empty}>
             {running
               ? "Scanning…"
               : musicians.length > 0
-                ? "No musicians match this type."
+                ? "No musicians match these filters."
                 : "Musicians flagged by the algorithm will appear here."}
           </div>
         ) : (
