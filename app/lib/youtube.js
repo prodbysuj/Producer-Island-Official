@@ -215,6 +215,46 @@ export const MUSICIAN_TYPES = [
   { id: "singer", label: "Singer", keywords: SINGER_KEYWORDS },
 ];
 
+const PRODUCER_KEYWORDS = [
+  "prod",
+  "type beat",
+  "melodic",
+  "piano",
+  "guitar",
+  "[free]",
+  "(free)",
+  "free for profit",
+  "remix",
+];
+
+const RAPPER_KEYWORDS = [
+  "official video",
+  "official music video",
+  "official audio",
+  "lyrics",
+  "visualizer",
+  "freestyle",
+  "feat",
+  "ft.",
+  "single",
+  "album",
+  "mixtape",
+  "rap",
+];
+
+const SINGER_KEYWORDS = ["acoustic", "acústico", "cover"];
+
+export const MUSICIAN_TYPES = [
+  { id: "producer", label: "Producer", keywords: PRODUCER_KEYWORDS },
+  { id: "rapper", label: "Rapper", keywords: RAPPER_KEYWORDS },
+  { id: "singer", label: "Singer", keywords: SINGER_KEYWORDS },
+];
+
+function matchKeywords(text, keywords) {
+  const normalized = (text || "").toLowerCase();
+  return keywords.filter((word) => normalized.includes(word.toLowerCase()));
+}
+
 export function scoreMusicianSignal({
   name,
   mostRecentTitle,

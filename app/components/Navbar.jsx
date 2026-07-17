@@ -45,6 +45,14 @@ export default function Navbar() {
             </Link>
           );
         })}
+        <a
+          href="https://discord.gg/yDV4ueSyJB"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.link}
+        >
+          Community
+        </a>
       </nav>
     </header>
   );
