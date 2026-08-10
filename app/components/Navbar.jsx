@@ -8,6 +8,7 @@ import styles from "./Navbar.module.css";
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/artist-finder", label: "Artist Finder" },
+  { href: "/blog", label: "Blog" },
   { href: "https://discord.gg/yDV4ueSyJB", label: "Community" },
 ];
 

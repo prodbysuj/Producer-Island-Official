@@ -1,12 +1,14 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Grayish-black dark theme, applied site-wide regardless of OS setting. */
+  --background: #121214;
+  --foreground: #ededed;
   --nav-height: 3.5rem;
-  --accent: #6366f1;
-  --accent-2: #8b5cf6;
-  --accent-gradient: linear-gradient(135deg, #6366f1, #8b5cf6);
-  --accent-soft: rgba(99, 102, 241, 0.12);
-  --ring: rgba(99, 102, 241, 0.25);
+  /* Monochrome accents — no purple, no gradients. */
+  --accent: #ededed;
+  --accent-2: #d4d4d8;
+  --accent-gradient: #ededed; /* formerly a gradient; now a flat fill */
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --ring: rgba(237, 237, 237, 0.22);
 }
 
 ::selection {
@@ -19,12 +21,6 @@
   scrollbar-color: rgba(120, 120, 135, 0.35) transparent;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
 
 html {
   height: 100%;
@@ -60,8 +56,6 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+html {
+  color-scheme: dark;
 }

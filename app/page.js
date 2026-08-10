@@ -1,3 +1,4 @@
+import Image from "next/image";
 import styles from "./landing.module.css";
 import Hero from "./components/Hero";
 import Tools from "./components/Tools";
@@ -8,8 +9,17 @@ export default function Home() {
   return (
     <div className={styles.page}>
       <Hero />
-      <Tools />
+      <div className={styles.heroPreview}>
+        <Image
+          src="/artist-finder-preview.png"
+          alt="Artist Finder tool showing musicians found in a video's comment section"
+          width={2880}
+          height={1435}
+          className={styles.heroPreviewImage}
+        />
+      </div>
       <Features />
+      <Tools />
       <Footer />
     </div>
   );

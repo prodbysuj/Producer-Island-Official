@@ -11,7 +11,7 @@
   flex-direction: column;
   padding: 2rem 1.75rem;
   border-right: 1px solid #e8e8e8;
-  background: linear-gradient(180deg, #fafafa 0%, #f5f5f7 100%);
+  background: #fafafa;
   height: 100%;
   overflow-y: auto;
 }
@@ -74,7 +74,7 @@
 }
 
 .videoOwner a {
-  color: #8b5cf6;
+  color: var(--accent);
   text-decoration: none;
   font-weight: 500;
 }
@@ -150,9 +150,9 @@
   border: none;
   border-radius: 8px;
   background: var(--accent-gradient);
-  color: #fff;
+  color: #111;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.28);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
   transition:
     filter 0.15s,
     box-shadow 0.15s;
@@ -160,7 +160,7 @@
 
 .btn:hover:not(:disabled) {
   filter: brightness(1.08);
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
 
 .btn:disabled {
@@ -169,7 +169,8 @@
 }
 
 .btnStop {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
+  background: #dc2626;
+  color: #fff;
   box-shadow: 0 2px 8px rgba(220, 38, 38, 0.28);
 }
 
@@ -240,10 +241,139 @@
   gap: 0.75rem;
 }
 
+.typeFilter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.typeBtnGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.typeBtn {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8125rem;
+  font-family: inherit;
+  font-weight: 500;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.typeBtnInactive {
+  background: #e8e8ec;
+  color: #666;
+}
+
+.typeBtnInactive:hover {
+  background: #ddd;
+}
+
+.typeBtnActive {
+  background: var(--accent-gradient);
+  color: #111;
+}
+
 .sortControl {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+.subsFilter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rangeSlider {
+  position: relative;
+  width: 150px;
+  height: 20px;
+}
+
+.rangeTrack {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: #e8e8ec;
+}
+
+.rangeFill {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent-gradient);
+}
+
+/* Two native range inputs stacked on the same track; only the thumbs
+   receive pointer events so each handle stays independently draggable. */
+.rangeThumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  pointer-events: none;
+  outline: none;
+}
+
+.rangeThumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.rangeThumb::-webkit-slider-thumb:active {
+  cursor: grabbing;
+}
+
+.rangeThumb:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.rangeThumb::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.rangeThumb:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.rangeReadout {
+  font-size: 0.75rem;
+  color: #666;
+  white-space: nowrap;
+  min-width: 84px;
+  font-variant-numeric: tabular-nums;
 }
 
 .sortLabel {
@@ -288,8 +418,8 @@
   font-family: inherit;
   border: none;
   border-radius: 8px;
-  background: #ede9fe;
-  color: #6d28d9;
+  background: #e8e8ec;
+  color: #555;
   cursor: pointer;
   transition:
     background 0.15s,
@@ -297,12 +427,12 @@
 }
 
 .typeButton:hover {
-  background: #ddd6fe;
+  background: #ddd;
 }
 
 .typeButtonActive,
 .typeButtonActive:hover {
-  background: #5b21b6;
+  background: #1a1a1a;
   color: #fff;
 }
 
@@ -434,9 +564,9 @@
 }
 
 .card:hover {
-  border-color: rgba(99, 102, 241, 0.45);
+  border-color: rgba(0, 0, 0, 0.25);
   transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.14);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
 }
 
 .avatar {
@@ -506,8 +636,8 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: #6d28d9;
-  background: rgba(109, 40, 217, 0.1);
+  color: #d4d4d8;
+  background: rgba(255, 255, 255, 0.08);
   border-radius: 999px;
 }
 
@@ -550,9 +680,10 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
+/* Dark theme is always on site-wide (see globals.css). */
+@media all {
   .left {
-    background: linear-gradient(180deg, #111113 0%, #0d0d10 100%);
+    background: #111113;
     border-color: #222;
   }
 
@@ -620,19 +751,19 @@
   }
 
   .card:hover {
-    border-color: rgba(139, 92, 246, 0.5);
+    border-color: rgba(255, 255, 255, 0.3);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
   }
 
   .card:hover .channelName {
-    color: #a5b4fc;
+    color: #fff;
   }
 
   .avatar {
     background: #333;
     box-shadow:
       0 0 0 2px #141416,
-      0 0 0 4px rgba(139, 92, 246, 0.25);
+      0 0 0 4px rgba(255, 255, 255, 0.15);
   }
 
   .empty {
@@ -670,18 +801,18 @@
   }
 
   .typeButton {
-    background: rgba(139, 92, 246, 0.16);
-    color: #c4b5fd;
+    background: rgba(255, 255, 255, 0.08);
+    color: #d4d4d8;
   }
 
   .typeButton:hover {
-    background: rgba(139, 92, 246, 0.28);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   .typeButtonActive,
   .typeButtonActive:hover {
-    background: #6d28d9;
-    color: #fff;
+    background: #ededed;
+    color: #111;
   }
 
   .sortSelect:hover,
@@ -693,5 +824,21 @@
   .rangeInput:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--ring);
+  }
+
+  .rangeTrack {
+    background: #2a2a2e;
+  }
+
+  .rangeThumb::-webkit-slider-thumb {
+    background: #1a1a1a;
+  }
+
+  .rangeThumb::-moz-range-thumb {
+    background: #1a1a1a;
+  }
+
+  .rangeReadout {
+    color: #999;
   }
 }

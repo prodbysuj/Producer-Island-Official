@@ -13,6 +13,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
+  // Set NEXT_PUBLIC_SITE_URL in production so canonical/social URLs
+  // point at the real domain instead of the deployment default.
+  metadataBase: process.env.NEXT_PUBLIC_SITE_URL
+    ? new URL(process.env.NEXT_PUBLIC_SITE_URL)
+    : undefined,
   title: "Producer Island",
   description:
     "The toolkit for producers who move fast — find talent, mine data, and build your next record.",
