@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import styles from "../page.module.css";
 import { MUSICIAN_TYPES } from "../lib/youtube";
+import { formatCount } from "../utils/formatters";
 import MusicianCard from "./MusicianCard";
 
 const TYPE_FILTERS = [
@@ -31,6 +32,66 @@ function getSignalCount(musician, typeFilter) {
     return musician.matchedKeywords?.length ?? 0;
   }
   return musician.matchedCategoryKeywords?.[typeFilter]?.length ?? 0;
+}
+
+// Slider positions run 0..100 and map to subscriber counts on a log
+// scale, so the low end (0–10K) gets as much drag room as the millions.
+function positionToSubs(position, maxSubs) {
+  if (position <= 0) return 0;
+  if (position >= 100) return maxSubs;
+  const value = Math.expm1((position / 100) * Math.log1p(maxSubs));
+  // Snap to 2 significant figures so the readout shows clean numbers.
+  const magnitude = 10 ** Math.max(0, Math.floor(Math.log10(value)) - 1);
+  return Math.round(value / magnitude) * magnitude;
+}
+
+function SubscriberRangeSlider({ range, maxSubs, onChange }) {
+  const [minPos, maxPos] = range;
+  const minSubs = positionToSubs(minPos, maxSubs);
+  const maxSubsValue = positionToSubs(maxPos, maxSubs);
+
+  return (
+    <div className={styles.subsFilter}>
+      <span className={styles.sortLabel}>Subscribers</span>
+      <div className={styles.rangeSlider}>
+        <div className={styles.rangeTrack}>
+          <div
+            className={styles.rangeFill}
+            style={{ left: `${minPos}%`, width: `${maxPos - minPos}%` }}
+          />
+        </div>
+        <input
+          type="range"
+          className={styles.rangeThumb}
+          min={0}
+          max={100}
+          value={minPos}
+          // Keep the min handle grabbable when both handles sit at the far right.
+          style={minPos > 90 ? { zIndex: 3 } : undefined}
+          aria-label="Minimum subscribers"
+          aria-valuetext={`${formatCount(minSubs)} subscribers`}
+          onChange={(e) =>
+            onChange([Math.min(Number(e.target.value), maxPos), maxPos])
+          }
+        />
+        <input
+          type="range"
+          className={styles.rangeThumb}
+          min={0}
+          max={100}
+          value={maxPos}
+          aria-label="Maximum subscribers"
+          aria-valuetext={`${formatCount(maxSubsValue)} subscribers`}
+          onChange={(e) =>
+            onChange([minPos, Math.max(Number(e.target.value), minPos)])
+          }
+        />
+      </div>
+      <span className={styles.rangeReadout}>
+        {formatCount(minSubs)} – {formatCount(maxSubsValue)}
+      </span>
+    </div>
+  );
 }
 
 function sortMusicians(musicians, sortValue, typeFilter) {
@@ -70,82 +131,14 @@ function roundNice(value) {
 export default function ResultsSection({ musicians, running }) {
   const [sortBy, setSortBy] = useState("subs-desc");
   const [typeFilter, setTypeFilter] = useState("all");
-  const [minSubs, setMinSubs] = useState("");
-  const [maxSubs, setMaxSubs] = useState("");
-
-  // Upper bound for the drag bar: the biggest subscriber count in the results.
-  const sliderMax = useMemo(() => {
-    const counts = musicians
-      .map((m) => Number(m.subscribers))
-      .filter(Number.isFinite);
-    return Math.max(1000, ...counts);
-  }, [musicians]);
-
-  // The bar uses a log scale (0–100) so small channels aren't crammed
-  // into the first pixel next to million-subscriber ones.
-  const toPos = (value) =>
-    (Math.log(value + 1) / Math.log(sliderMax + 1)) * 100;
-  const toValue = (pos) =>
-    roundNice(Math.exp((pos / 100) * Math.log(sliderMax + 1)) - 1);
-
-  const minPos = minSubs === "" ? 0 : clamp(toPos(Number(minSubs)), 0, 100);
-  const maxPos = maxSubs === "" ? 100 : clamp(toPos(Number(maxSubs)), 0, 100);
-
-  function handleMinDrag(rawPos) {
-    const pos = Math.min(Number(rawPos), maxPos);
-    setMinSubs(pos <= 0 ? "" : String(toValue(pos)));
-  }
-
-  function handleMaxDrag(rawPos) {
-    const pos = Math.max(Number(rawPos), minPos);
-    setMaxSubs(pos >= 100 ? "" : String(toValue(pos)));
-  }
-
-  // One bar, two handles: on press, grab whichever handle is closest to
-  // the pointer and drag it until release.
-  const sliderRef = useRef(null);
-  const draggingRef = useRef(null);
-
-  function posFromPointer(e) {
-    const rect = sliderRef.current.getBoundingClientRect();
-    return clamp(((e.clientX - rect.left) / rect.width) * 100, 0, 100);
-  }
-
-  function handleSliderPointerDown(e) {
-    const pos = posFromPointer(e);
-    draggingRef.current =
-      Math.abs(pos - minPos) <= Math.abs(pos - maxPos) ? "min" : "max";
-    e.currentTarget.setPointerCapture(e.pointerId);
-    handleSliderPointerMove(e);
-  }
-
-  function handleSliderPointerMove(e) {
-    if (!draggingRef.current) return;
-    const pos = posFromPointer(e);
-    if (draggingRef.current === "min") handleMinDrag(pos);
-    else handleMaxDrag(pos);
-  }
-
-  function handleSliderPointerUp() {
-    draggingRef.current = null;
-  }
 
   const visible = useMemo(() => {
-    const min = minSubs === "" ? null : Number(minSubs);
-    const max = maxSubs === "" ? null : Number(maxSubs);
-
-    const filtered = musicians.filter((m) => {
-      if (typeFilter !== "all" && !m.types?.includes(typeFilter)) return false;
-      if (min === null && max === null) return true;
-      const subs = Number(m.subscribers);
-      // Channels with hidden subscriber counts are excluded when a range is set.
-      if (!Number.isFinite(subs)) return false;
-      if (min !== null && subs < min) return false;
-      if (max !== null && subs > max) return false;
-      return true;
-    });
+    const filtered =
+      typeFilter === "all"
+        ? musicians
+        : musicians.filter((m) => m.types?.includes(typeFilter));
     return sortMusicians(filtered, sortBy, typeFilter);
-  }, [musicians, sortBy, typeFilter, minSubs, maxSubs]);
+  }, [musicians, sortBy, typeFilter]);
 
   return (
     <main className={styles.right}>
@@ -156,72 +149,21 @@ export default function ResultsSection({ musicians, running }) {
         <div className={styles.resultsControls}>
           {musicians.length > 0 && (
             <>
-              {/* --- Type filter (All / Producer / Rapper / Singer) --- */}
-              <div className={styles.sortControl}>
+              <label className={styles.sortControl}>
                 <span className={styles.sortLabel}>Type</span>
-                <div className={styles.typeButtons}>
-                  {TYPE_FILTERS.map((option) => (
-                    <button
-                      key={option.id}
-                      type="button"
-                      className={`${styles.typeButton} ${
-                        typeFilter === option.id ? styles.typeButtonActive : ""
-                      }`}
-                      onClick={() => setTypeFilter(option.id)}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              {/* --- Subscriber range: min input, drag bar, max input --- */}
-              <div className={styles.sortControl}>
-                <span className={styles.sortLabel}>Subs</span>
-                <input
-                  className={styles.rangeInput}
-                  type="number"
-                  min="0"
-                  placeholder="Min"
-                  value={minSubs}
-                  onChange={(e) => setMinSubs(e.target.value)}
-                  aria-label="Minimum subscribers"
-                />
-                <div
-                  className={styles.rangeSlider}
-                  ref={sliderRef}
-                  onPointerDown={handleSliderPointerDown}
-                  onPointerMove={handleSliderPointerMove}
-                  onPointerUp={handleSliderPointerUp}
-                  aria-label="Subscriber range slider"
+                <select
+                  className={styles.sortSelect}
+                  value={typeFilter}
+                  onChange={(e) => setTypeFilter(e.target.value)}
                 >
-                  <div className={styles.rangeSliderTrack} />
-                  <div
-                    className={styles.rangeSliderFill}
-                    style={{
-                      left: `${minPos}%`,
-                      width: `${maxPos - minPos}%`,
-                    }}
-                  />
-                  <div
-                    className={styles.rangeSliderHandle}
-                    style={{ left: `${minPos}%` }}
-                  />
-                  <div
-                    className={styles.rangeSliderHandle}
-                    style={{ left: `${maxPos}%` }}
-                  />
-                </div>
-                <input
-                  className={styles.rangeInput}
-                  type="number"
-                  min="0"
-                  placeholder="Max"
-                  value={maxSubs}
-                  onChange={(e) => setMaxSubs(e.target.value)}
-                  aria-label="Maximum subscribers"
-                />
-                {/* --- Sort dropdown --- */}
-                <label className={styles.sortControl}>
+                  {TYPE_FILTERS.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className={styles.sortControl}>
                 <span className={styles.sortLabel}>Sort by</span>
                 <select
                   className={styles.sortSelect}
@@ -237,7 +179,6 @@ export default function ResultsSection({ musicians, running }) {
                   ))}
                 </select>
               </label>
-              </div>
             </>
           )}
           {/* --- Results count pill --- */}
