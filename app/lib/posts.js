@@ -1,17 +1,31 @@
 // lib/notion-posts.js
 import { Client } from "@notionhq/client";
 
-const notion = new Client({
-  auth: process.env.NOTION_API_KEY,
-});
-
 const DATABASE_ID = process.env.NOTION_DATABASE_ID;
+const NOTION_API_KEY = process.env.NOTION_API_KEY;
+
+function hasNotionConfig() {
+  return Boolean(NOTION_API_KEY && DATABASE_ID);
+}
+
+function warnNotion(error, context) {
+  const message = error?.message || String(error);
+  console.warn(`[notion] ${context}: ${message}`);
+}
+
+const notion = hasNotionConfig()
+  ? new Client({ auth: NOTION_API_KEY })
+  : null;
 
 // Notion API 2025-09-03+: databases are queried through their data source,
 // so we resolve the database's data source ID once and reuse it.
 let dataSourceIdPromise = null;
 
 function getDataSourceId() {
+  if (!notion || !DATABASE_ID) {
+    throw new Error("Notion credentials are not configured.");
+  }
+
   if (!dataSourceIdPromise) {
     dataSourceIdPromise = notion.databases
       .retrieve({ database_id: DATABASE_ID })
@@ -77,18 +91,25 @@ function parseRichText(richText) {
 // Fetches a post's body (the Notion page content) and maps it to renderable
 // blocks. Consecutive list items are grouped into a single ul/ol block.
 export async function getPostContent(pageId) {
+  if (!notion) return [];
+
   const blocks = [];
   let cursor = undefined;
 
-  do {
-    const response = await notion.blocks.children.list({
-      block_id: pageId,
-      page_size: 100,
-      ...(cursor ? { start_cursor: cursor } : {}),
-    });
-    blocks.push(...response.results);
-    cursor = response.has_more ? response.next_cursor : null;
-  } while (cursor);
+  try {
+    do {
+      const response = await notion.blocks.children.list({
+        block_id: pageId,
+        page_size: 100,
+        ...(cursor ? { start_cursor: cursor } : {}),
+      });
+      blocks.push(...response.results);
+      cursor = response.has_more ? response.next_cursor : null;
+    } while (cursor);
+  } catch (error) {
+    warnNotion(error, `getPostContent(${pageId})`);
+    return [];
+  }
 
   const content = [];
 
@@ -168,41 +189,60 @@ function pageToPost(page) {
 }
 
 export async function getAllPosts() {
-  const dataSourceId = await getDataSourceId();
+  // Missing/invalid Notion env must not fail `next build` (Vercel SSG).
+  if (!hasNotionConfig()) {
+    warnNotion(
+      new Error("NOTION_API_KEY or NOTION_DATABASE_ID is missing"),
+      "getAllPosts"
+    );
+    return [];
+  }
 
-  const posts = [];
-  let cursor = undefined;
+  try {
+    const dataSourceId = await getDataSourceId();
 
-  do {
-    const response = await notion.dataSources.query({
-      data_source_id: dataSourceId,
-      // Hide drafts: posts marked "In progress" are excluded from the site.
-      filter: {
-        property: "Status",
-        status: { does_not_equal: "In progress" },
-      },
-      sorts: [{ property: "Date", direction: "descending" }],
-      ...(cursor ? { start_cursor: cursor } : {}),
-    });
+    const posts = [];
+    let cursor = undefined;
 
-    for (const page of response.results) {
-      const post = pageToPost(page);
-      if (post) posts.push(post);
-    }
+    do {
+      const response = await notion.dataSources.query({
+        data_source_id: dataSourceId,
+        // Hide drafts: posts marked "In progress" are excluded from the site.
+        filter: {
+          property: "Status",
+          status: { does_not_equal: "In progress" },
+        },
+        sorts: [{ property: "Date", direction: "descending" }],
+        ...(cursor ? { start_cursor: cursor } : {}),
+      });
 
-    cursor = response.has_more ? response.next_cursor : null;
-  } while (cursor);
+      for (const page of response.results) {
+        const post = pageToPost(page);
+        if (post) posts.push(post);
+      }
 
-  return posts;
+      cursor = response.has_more ? response.next_cursor : null;
+    } while (cursor);
+
+    return posts;
+  } catch (error) {
+    warnNotion(error, "getAllPosts");
+    return [];
+  }
 }
 
 export async function getPostBySlug(slug) {
-  const posts = await getAllPosts();
-  const post = posts.find((p) => p.slug === slug);
-  if (!post) return null;
+  try {
+    const posts = await getAllPosts();
+    const post = posts.find((p) => p.slug === slug);
+    if (!post) return null;
 
-  const content = await getPostContent(post.id);
-  return { ...post, content };
+    const content = await getPostContent(post.id);
+    return { ...post, content };
+  } catch (error) {
+    warnNotion(error, `getPostBySlug(${slug})`);
+    return null;
+  }
 }
 
 export function getPostDescription(post, maxLength = 160) {
