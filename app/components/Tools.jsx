@@ -21,6 +21,21 @@ export default function Tools() {
           </p>
           <span className={styles.toolLink}>Open tool →</span>
         </Link>
+
+        <Link href="/search-stats" className={styles.toolCard}>
+          <div className={styles.toolHeader}>
+            <h3 className={styles.toolName}>Search Term Stats</h3>
+            <span className={styles.toolBadge}>Live</span>
+          </div>
+          <p className={styles.toolTagline}>
+            Market-style stats for YouTube type-beat search terms
+          </p>
+          <p className={styles.toolDescription}>
+            Browse average age, channel size, and engagement metrics across
+            mainstream artists, subgenres, moods, and more.
+          </p>
+          <span className={styles.toolLink}>Open tool →</span>
+        </Link>
       </div>
     </section>
   );
