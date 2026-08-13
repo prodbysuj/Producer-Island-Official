@@ -1,4 +1,4 @@
-import styles from "../page.module.css";
+import styles from "../../page.module.css";
 import ProgressIndicator from "./ProgressIndicator";
 
 export default function ScanForm({

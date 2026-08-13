@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import styles from "../blog.module.css";
-import Footer from "../../components/Footer";
+import Footer from "../../components/layout/Footer";
 import {
   getAllPosts,
   getPostBySlug,

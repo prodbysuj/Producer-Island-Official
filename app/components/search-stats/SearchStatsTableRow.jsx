@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { formatAge } from "../lib/search-stats";
-import { formatCount } from "../utils/formatters";
+import { formatAge } from "../../lib/search-stats";
+import { formatCount } from "../../utils/formatters";
 import styles from "./search-stats.module.css";
 
 export default function SearchStatsTableRow({ row }) {
@@ -38,9 +38,6 @@ export default function SearchStatsTableRow({ row }) {
       </td>
       <td className={`${styles.td} ${styles.num}`}>
         {formatCount(row.avgComments)}
-      </td>
-      <td className={`${styles.td} ${styles.num}`}>
-        {formatCount(row.avgLikes)}
       </td>
       <td className={`${styles.td} ${styles.num} ${styles.numHighlight}`}>
         {formatCount(row.avgViews)}

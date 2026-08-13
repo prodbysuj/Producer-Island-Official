@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import data from "../../../youtube_type_beats_by_category.json";
-import SearchTermDetailView from "../../components/SearchTermDetailView";
+import SearchTermDetailView from "../../components/search-stats/SearchTermDetailView";
 import { getAllTermSlugs, getTermDetail } from "../../lib/search-stats";
+import data from "../../lib/youtube-type-beats-by-category";
 
 export async function generateStaticParams() {
   return getAllTermSlugs(data);

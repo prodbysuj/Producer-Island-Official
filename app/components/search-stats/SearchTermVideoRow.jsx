@@ -1,5 +1,5 @@
-import { formatAge } from "../lib/search-stats";
-import { formatCount } from "../utils/formatters";
+import { formatAge } from "../../lib/search-stats";
+import { formatCount } from "../../utils/formatters";
 import styles from "./search-stats.module.css";
 
 export default function SearchTermVideoRow({ video }) {
@@ -29,16 +29,13 @@ export default function SearchTermVideoRow({ video }) {
         {formatAge(video.ageDays)}
       </td>
       <td className={`${styles.td} ${styles.num}`}>
-        {formatCount(video.subscriber_count)}
+        {formatCount(video.subscribers)}
       </td>
       <td className={`${styles.td} ${styles.num}`}>
-        {formatCount(video.comment_count)}
-      </td>
-      <td className={`${styles.td} ${styles.num}`}>
-        {formatCount(video.like_count)}
+        {formatCount(video.comments)}
       </td>
       <td className={`${styles.td} ${styles.num} ${styles.numHighlight}`}>
-        {formatCount(video.view_count)}
+        {formatCount(video.views)}
       </td>
     </tr>
   );

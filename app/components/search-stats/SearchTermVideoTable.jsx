@@ -7,7 +7,6 @@ const VIDEO_COLUMNS = [
   "Age",
   "Subs",
   "Comments",
-  "Likes",
   "Views",
 ];
 
@@ -39,7 +38,10 @@ export default function SearchTermVideoTable({ videos }) {
                 </tr>
               ) : (
                 videos.map((video) => (
-                  <SearchTermVideoRow key={video.id} video={video} />
+                  <SearchTermVideoRow
+                    key={video.video_id ?? video.id}
+                    video={video}
+                  />
                 ))
               )}
             </tbody>

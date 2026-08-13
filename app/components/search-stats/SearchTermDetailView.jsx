@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { formatAge } from "../lib/search-stats";
-import { formatCount } from "../utils/formatters";
+import { formatAge } from "../../lib/search-stats";
+import { formatCount } from "../../utils/formatters";
+import SearchTermTags from "./SearchTermTags";
 import SearchTermVideoTable from "./SearchTermVideoTable";
 import styles from "./search-stats.module.css";
 
 export default function SearchTermDetailView({ detail }) {
-  const { term, categoryLabel, stats, videos } = detail;
+  const { term, categoryLabel, stats, tags, videos } = detail;
 
   return (
     <div className={styles.page}>
@@ -39,12 +40,6 @@ export default function SearchTermDetailView({ detail }) {
             </span>
           </div>
           <div className={styles.detailStat}>
-            <span className={styles.detailStatLabel}>Avg Likes</span>
-            <span className={styles.detailStatValue}>
-              {formatCount(stats.avgLikes)}
-            </span>
-          </div>
-          <div className={styles.detailStat}>
             <span className={styles.detailStatLabel}>Avg Views</span>
             <span className={`${styles.detailStatValue} ${styles.numHighlight}`}>
               {formatCount(stats.avgViews)}
@@ -53,6 +48,7 @@ export default function SearchTermDetailView({ detail }) {
         </div>
       </header>
 
+      <SearchTermTags tags={tags} />
       <SearchTermVideoTable videos={videos} />
     </div>
   );

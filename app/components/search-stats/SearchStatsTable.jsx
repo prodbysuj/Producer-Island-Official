@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { sortSearchStatsRows } from "../lib/search-stats";
+import { sortSearchStatsRows } from "../../lib/search-stats";
 import SearchStatsTableRow from "./SearchStatsTableRow";
 import styles from "./search-stats.module.css";
 
@@ -10,7 +10,6 @@ const COLUMNS = [
   { key: "avgAge", label: "Avg Age", sortable: true },
   { key: "avgSubCount", label: "Avg Sub Count", sortable: true },
   { key: "avgComments", label: "Avg Comments", sortable: true },
-  { key: "avgLikes", label: "Avg Likes", sortable: true },
   { key: "avgViews", label: "Avg Views", sortable: true },
 ];
 

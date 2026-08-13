@@ -1,6 +1,6 @@
-import styles from "../page.module.css";
-import { formatCount } from "../utils/formatters";
-import { MUSICIAN_TYPES } from "../lib/youtube";
+import styles from "../../page.module.css";
+import { formatCount } from "../../utils/formatters";
+import { MUSICIAN_TYPES } from "../../lib/youtube";
 
 const TYPE_LABELS = Object.fromEntries(
   MUSICIAN_TYPES.map(({ id, label }) => [id, label])

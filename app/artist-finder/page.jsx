@@ -11,9 +11,9 @@ import {
   YouTubeApiError,
 } from "../lib/youtube";
 import { formatApiError } from "../utils/formatters";
-import Header from "../components/Header";
-import ScanForm from "../components/ScanForm";
-import ResultsSection from "../components/ResultsSection";
+import Header from "../components/artist-finder/Header";
+import ScanForm from "../components/artist-finder/ScanForm";
+import ResultsSection from "../components/artist-finder/ResultsSection";
 
 const MAX_COMMENTS = 1001;
 const RECENT_UPLOADS = 20;

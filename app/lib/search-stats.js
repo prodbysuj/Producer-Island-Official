@@ -1,9 +1,15 @@
-function parseUploadDate(dateStr) {
-  if (!dateStr || dateStr.length !== 8) return null;
-  const year = Number(dateStr.slice(0, 4));
-  const month = Number(dateStr.slice(4, 6)) - 1;
-  const day = Number(dateStr.slice(6, 8));
-  return new Date(year, month, day);
+function parsePublishedAt(value) {
+  if (!value) return null;
+
+  if (typeof value === "string" && /^\d{8}$/.test(value)) {
+    const year = Number(value.slice(0, 4));
+    const month = Number(value.slice(4, 6)) - 1;
+    const day = Number(value.slice(6, 8));
+    return new Date(year, month, day);
+  }
+
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
 }
 
 function daysBetween(from, to) {
@@ -18,6 +24,26 @@ function average(values) {
 
   if (!nums.length) return null;
   return nums.reduce((sum, n) => sum + n, 0) / nums.length;
+}
+
+function videoViews(video) {
+  return video.views ?? video.view_count;
+}
+
+function videoSubscribers(video) {
+  return video.subscribers ?? video.subscriber_count;
+}
+
+function videoComments(video) {
+  return video.comments ?? video.comment_count;
+}
+
+function videoChannelUrl(video) {
+  if (video.channel_url) return video.channel_url;
+  if (video.channel_id) {
+    return `https://www.youtube.com/channel/${video.channel_id}`;
+  }
+  return undefined;
 }
 
 export function formatCategoryLabel(key) {
@@ -45,8 +71,8 @@ export function termToSlug(term) {
     .replace(/\s+/g, "-");
 }
 
-function getVideoAgeDays(uploadDate, referenceDate = new Date()) {
-  const uploaded = parseUploadDate(uploadDate);
+function getVideoAgeDays(video, referenceDate = new Date()) {
+  const uploaded = parsePublishedAt(video.published_at ?? video.upload_date);
   return uploaded ? daysBetween(uploaded, referenceDate) : null;
 }
 
@@ -64,13 +90,48 @@ export function getAllTermSlugs(data) {
   return slugs;
 }
 
+export function rankTagsByPopularity(videos) {
+  const byKey = new Map();
+
+  for (const video of videos) {
+    if (!Array.isArray(video.tags)) continue;
+
+    const views = videoViews(video) ?? 0;
+    const seen = new Set();
+
+    for (const raw of video.tags) {
+      if (typeof raw !== "string") continue;
+      const label = raw.trim();
+      if (!label) continue;
+
+      const key = label.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      const existing = byKey.get(key);
+      if (existing) {
+        existing.count += 1;
+        existing.views += views;
+      } else {
+        byKey.set(key, { tag: label, count: 1, views });
+      }
+    }
+  }
+
+  return [...byKey.values()].sort((a, b) => {
+    if (b.count !== a.count) return b.count - a.count;
+    if (b.views !== a.views) return b.views - a.views;
+    return a.tag.localeCompare(b.tag);
+  });
+}
+
 export function getTermDetail(data, slug, referenceDate = new Date()) {
   for (const [categoryKey, terms] of Object.entries(data.categories)) {
     for (const [term, videos] of Object.entries(terms)) {
       if (!Array.isArray(videos) || termToSlug(term) !== slug) continue;
 
       const ages = videos
-        .map((video) => getVideoAgeDays(video.upload_date, referenceDate))
+        .map((video) => getVideoAgeDays(video, referenceDate))
         .filter((age) => age != null);
 
       return {
@@ -78,18 +139,19 @@ export function getTermDetail(data, slug, referenceDate = new Date()) {
         slug,
         categoryKey,
         categoryLabel: formatCategoryLabel(categoryKey),
+        tags: rankTagsByPopularity(videos),
         videos: [...videos]
           .map((video) => ({
             ...video,
-            ageDays: getVideoAgeDays(video.upload_date, referenceDate),
+            channel_url: videoChannelUrl(video),
+            ageDays: getVideoAgeDays(video, referenceDate),
           }))
-          .sort((a, b) => (b.view_count ?? 0) - (a.view_count ?? 0)),
+          .sort((a, b) => (videoViews(b) ?? 0) - (videoViews(a) ?? 0)),
         stats: {
           avgAgeDays: average(ages),
-          avgSubCount: average(videos.map((video) => video.subscriber_count)),
-          avgComments: average(videos.map((video) => video.comment_count)),
-          avgLikes: average(videos.map((video) => video.like_count)),
-          avgViews: average(videos.map((video) => video.view_count)),
+          avgSubCount: average(videos.map(videoSubscribers)),
+          avgComments: average(videos.map(videoComments)),
+          avgViews: average(videos.map(videoViews)),
         },
       };
     }
@@ -103,7 +165,6 @@ export function sortSearchStatsRows(rows, sortKey, direction = "desc") {
     avgAge: "avgAgeDays",
     avgSubCount: "avgSubCount",
     avgComments: "avgComments",
-    avgLikes: "avgLikes",
     avgViews: "avgViews",
   };
 
@@ -125,6 +186,7 @@ export function sortSearchStatsRows(rows, sortKey, direction = "desc") {
 
 export function computeSearchStats(data, referenceDate = new Date()) {
   const categories = {};
+  const meta = data.metadata ?? data;
 
   for (const [categoryKey, terms] of Object.entries(data.categories)) {
     const rows = [];
@@ -133,10 +195,7 @@ export function computeSearchStats(data, referenceDate = new Date()) {
       if (!Array.isArray(videos)) continue;
 
       const ages = videos
-        .map((video) => {
-          const uploaded = parseUploadDate(video.upload_date);
-          return uploaded ? daysBetween(uploaded, referenceDate) : null;
-        })
+        .map((video) => getVideoAgeDays(video, referenceDate))
         .filter((age) => age != null);
 
       rows.push({
@@ -144,10 +203,9 @@ export function computeSearchStats(data, referenceDate = new Date()) {
         slug: termToSlug(term),
         categoryKey,
         avgAgeDays: average(ages),
-        avgSubCount: average(videos.map((video) => video.subscriber_count)),
-        avgComments: average(videos.map((video) => video.comment_count)),
-        avgLikes: average(videos.map((video) => video.like_count)),
-        avgViews: average(videos.map((video) => video.view_count)),
+        avgSubCount: average(videos.map(videoSubscribers)),
+        avgComments: average(videos.map(videoComments)),
+        avgViews: average(videos.map(videoViews)),
       });
     }
 
@@ -163,9 +221,9 @@ export function computeSearchStats(data, referenceDate = new Date()) {
     categories,
     categoryOrder: Object.keys(data.categories),
     meta: {
-      totalCategories: data.total_categories,
-      totalQueries: data.total_queries,
-      totalVideos: data.total_videos,
+      totalCategories: meta.total_categories,
+      totalQueries: meta.total_search_terms ?? meta.total_queries,
+      totalVideos: meta.total_videos,
     },
   };
 }
