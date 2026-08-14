@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import styles from "../page.module.css";
-import { MUSICIAN_TYPES } from "../lib/youtube";
-import { formatCount } from "../utils/formatters";
+import styles from "../../page.module.css";
+import { MUSICIAN_TYPES } from "../../lib/youtube";
+import { formatCount } from "../../utils/formatters";
 import MusicianCard from "./MusicianCard";
 
 const TYPE_FILTERS = [

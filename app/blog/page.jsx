@@ -1,6 +1,6 @@
 import Link from "next/link";
 import styles from "./blog.module.css";
-import Footer from "../components/Footer";
+import Footer from "../components/layout/Footer";
 import { getAllPosts, formatPostDate } from "../lib/posts";
 
 export const metadata = {
