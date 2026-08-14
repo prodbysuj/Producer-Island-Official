@@ -14,7 +14,7 @@ export async function generateMetadata({ params }) {
 
   return {
     title: `${detail.term} · Search Term Stats · Producer Island`,
-    description: `YouTube stats for "${detail.term}" — ${detail.categoryLabel} search term performance and top videos.`,
+    description: `YouTube stats for "${detail.term}" — ${detail.categoryLabel} search term performance, popular tags, and closest niches.`,
   };
 }
 

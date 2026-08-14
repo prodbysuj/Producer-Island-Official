@@ -125,6 +125,110 @@ export function rankTagsByPopularity(videos) {
   });
 }
 
+function tagCountsForVideos(videos) {
+  const counts = new Map();
+
+  for (const video of videos) {
+    if (!Array.isArray(video.tags)) continue;
+
+    const seen = new Set();
+    for (const raw of video.tags) {
+      if (typeof raw !== "string") continue;
+      const key = raw.trim().toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+
+  return counts;
+}
+
+function collectTerms(data) {
+  const terms = [];
+
+  for (const [categoryKey, byTerm] of Object.entries(data.categories)) {
+    for (const [term, videos] of Object.entries(byTerm)) {
+      if (!Array.isArray(videos)) continue;
+      terms.push({
+        term,
+        slug: termToSlug(term),
+        categoryKey,
+        categoryLabel: formatCategoryLabel(categoryKey),
+        tags: tagCountsForVideos(videos),
+      });
+    }
+  }
+
+  return terms;
+}
+
+function cosineTfIdf(a, b, idf) {
+  let dot = 0;
+  let magA = 0;
+  let magB = 0;
+
+  for (const [tag, count] of a) {
+    const weight = count * (idf.get(tag) ?? 0);
+    magA += weight * weight;
+  }
+
+  for (const [tag, count] of b) {
+    const weight = count * (idf.get(tag) ?? 0);
+    magB += weight * weight;
+    if (a.has(tag)) {
+      dot += a.get(tag) * (idf.get(tag) ?? 0) * weight;
+    }
+  }
+
+  if (magA === 0 || magB === 0) return 0;
+  return dot / (Math.sqrt(magA) * Math.sqrt(magB));
+}
+
+export function getClosestNiches(data, slug, limit = 5) {
+  const terms = collectTerms(data);
+  const current = terms.find((item) => item.slug === slug);
+  if (!current) return [];
+
+  const documentFrequency = new Map();
+  for (const item of terms) {
+    for (const tag of item.tags.keys()) {
+      documentFrequency.set(tag, (documentFrequency.get(tag) ?? 0) + 1);
+    }
+  }
+
+  const idf = new Map();
+  const n = terms.length;
+  for (const [tag, df] of documentFrequency) {
+    idf.set(tag, Math.log((n + 1) / (df + 1)) + 1);
+  }
+
+  return terms
+    .filter((item) => item.slug !== slug)
+    .map((item) => {
+      let shared = 0;
+      for (const tag of item.tags.keys()) {
+        if (current.tags.has(tag)) shared += 1;
+      }
+
+      return {
+        term: item.term,
+        slug: item.slug,
+        categoryKey: item.categoryKey,
+        categoryLabel: item.categoryLabel,
+        score: cosineTfIdf(current.tags, item.tags, idf),
+        shared,
+      };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (b.shared !== a.shared) return b.shared - a.shared;
+      return a.term.localeCompare(b.term);
+    })
+    .slice(0, limit);
+}
+
 export function getTermDetail(data, slug, referenceDate = new Date()) {
   for (const [categoryKey, terms] of Object.entries(data.categories)) {
     for (const [term, videos] of Object.entries(terms)) {
@@ -140,6 +244,7 @@ export function getTermDetail(data, slug, referenceDate = new Date()) {
         categoryKey,
         categoryLabel: formatCategoryLabel(categoryKey),
         tags: rankTagsByPopularity(videos),
+        niches: getClosestNiches(data, slug),
         videos: [...videos]
           .map((video) => ({
             ...video,
