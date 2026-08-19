@@ -1,25 +1,47 @@
-import React from "react";
+// Route: /terms-and-conditions
+//
+// Static legal text — no data fetching and no interactivity, just markup.
+//
+// A note on the &quot; you'll see throughout: JSX won't let a bare " sit
+// loose in text, so quotation marks are written as that HTML entity. The
+// browser renders it as a normal " character.
 
-const TermsPage = () => {
+export const metadata = {
+  title: "Terms and Conditions — Producer Island",
+  description:
+    "The terms that govern your use of Producer Island's tools and website.",
+};
+
+// This page has no CSS module of its own, so the few layout rules it needs
+// are written inline. In JSX, `style` takes an object and property names are
+// camelCase: maxWidth instead of max-width.
+const pageStyle = {
+  maxWidth: "800px",
+  margin: "0 auto",
+  padding: "2rem",
+};
+
+export default function TermsPage() {
   return (
-    
-    <div style={{ maxWidth: "800px", margin: "0 auto", padding: "2rem" }}>
+    <div style={pageStyle}>
       <h1>Terms and Conditions</h1>
-      <p><strong>Effective Date:</strong> [Insert Date]</p>
+      <p>
+        <strong>Effective Date:</strong> [Insert Date]
+      </p>
 
       <p>
-        These Terms and Conditions ("Terms") govern your access to and use of
-        [App Name] ("the Service"), operated by [Your Name/Company] ("we," "us,"
-        or "our"). By accessing or using the Service, you agree to be bound by
-        these Terms.
+        These Terms and Conditions (&quot;Terms&quot;) govern your access to
+        and use of [App Name] (&quot;the Service&quot;), operated by [Your
+        Name/Company] (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;). By
+        accessing or using the Service, you agree to be bound by these Terms.
       </p>
 
       <h2>1. Use of the Service</h2>
       <p>
-        The Service allows users to analyze public YouTube data, including public
-        comments and public channel information, for discovery and research
-        purposes. You agree to use the Service only for lawful purposes and in
-        accordance with these Terms.
+        The Service allows users to analyze public YouTube data, including
+        public comments and public channel information, for discovery and
+        research purposes. You agree to use the Service only for lawful
+        purposes and in accordance with these Terms.
       </p>
 
       <h2>2. Eligibility</h2>
@@ -40,8 +62,8 @@ const TermsPage = () => {
       <h2>4. Public Data Only</h2>
       <p>
         The Service uses publicly available information from YouTube, such as
-        public comments and public channel metadata. We do not require access to
-        private accounts, private messages, or hidden data.
+        public comments and public channel metadata. We do not require access
+        to private accounts, private messages, or hidden data.
       </p>
 
       <h2>5. No Permanent Storage</h2>
@@ -53,9 +75,7 @@ const TermsPage = () => {
       </p>
 
       <h2>6. Prohibited Uses</h2>
-      <p>
-        You agree not to use the Service to:
-      </p>
+      <p>You agree not to use the Service to:</p>
       <ul>
         <li>violate any law or regulation.</li>
         <li>harass, stalk, or abuse any individual.</li>
@@ -83,10 +103,10 @@ const TermsPage = () => {
 
       <h2>9. Disclaimer of Warranties</h2>
       <p>
-        The Service is provided on an "as is" and "as available" basis. We make
-        no warranties, express or implied, regarding the Service, including but
-        not limited to accuracy, reliability, fitness for a particular purpose,
-        or non-infringement.
+        The Service is provided on an &quot;as is&quot; and &quot;as
+        available&quot; basis. We make no warranties, express or implied,
+        regarding the Service, including but not limited to accuracy,
+        reliability, fitness for a particular purpose, or non-infringement.
       </p>
 
       <h2>10. Limitation of Liability</h2>
@@ -113,19 +133,20 @@ const TermsPage = () => {
       <h2>13. Changes to These Terms</h2>
       <p>
         We may update these Terms from time to time. If we do, we will revise
-        the Effective Date above. Your continued use of the Service after changes
-        take effect means you accept the updated Terms.
+        the Effective Date above. Your continued use of the Service after
+        changes take effect means you accept the updated Terms.
       </p>
 
       <h2>14. Governing Law</h2>
       <p>
-        These Terms will be governed by the laws of [Your State/Country], without
-        regard to conflict of law principles.
+        These Terms will be governed by the laws of [Your State/Country],
+        without regard to conflict of law principles.
       </p>
 
       <h2>15. Contact</h2>
       <p>
         If you have any questions about these Terms, contact us at{" "}
+        {/* mailto: opens the visitor's email app. */}
         <a href="mailto:sujaysubramanyam25@gmail.com">
           sujaysubramanyam25@gmail.com
         </a>
@@ -133,6 +154,4 @@ const TermsPage = () => {
       </p>
     </div>
   );
-};
-
-export default TermsPage;
+}
