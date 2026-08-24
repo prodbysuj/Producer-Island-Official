@@ -14,6 +14,7 @@ import { formatApiError } from "../utils/formatters";
 import Header from "../components/artist-finder/Header";
 import ScanBar from "../components/artist-finder/ScanBar";
 import ApiKeyPanel from "../components/artist-finder/ApiKeyPanel";
+import SettingsPanel from "../components/artist-finder/SettingsPanel";
 import ProgressIndicator from "../components/artist-finder/ProgressIndicator";
 import ResultsSection from "../components/artist-finder/ResultsSection";
 
@@ -23,6 +24,7 @@ const RECENT_UPLOADS = 20;
 export default function ArtistFinderClient() {
   const [apiKey, setApiKey] = useState("");
   const [apiKeyOpen, setApiKeyOpen] = useState(true);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
   const [musicians, setMusicians] = useState([]);
   const [videoOwner, setVideoOwner] = useState(null);
@@ -136,56 +138,66 @@ export default function ArtistFinderClient() {
     abortRef.current?.abort();
   }
 
+  const sideRailOpen = apiKeyOpen || settingsOpen;
+
   return (
     <div
-      className={`${styles.shell} ${apiKeyOpen ? styles.shellWithPanel : styles.shellPanelClosed}`}
+      className={`${styles.shell} ${sideRailOpen ? "" : styles.shellPanelClosed}`}
     >
       <form className={styles.controls} onSubmit={handleGo}>
-        <div className={styles.scanBar}>
-          <Header />
-          <ScanBar
-            videoUrl={videoUrl}
-            setVideoUrl={setVideoUrl}
+        <div className={styles.sideRail}>
+          <ApiKeyPanel
+            apiKey={apiKey}
+            setApiKey={setApiKey}
             running={running}
-            onStop={handleStop}
+            open={apiKeyOpen}
+            onToggle={() => setApiKeyOpen((open) => !open)}
+          />
+
+          <SettingsPanel
+            open={settingsOpen}
+            onToggle={() => setSettingsOpen((open) => !open)}
           />
         </div>
 
-        <ApiKeyPanel
-          apiKey={apiKey}
-          setApiKey={setApiKey}
-          running={running}
-          open={apiKeyOpen}
-          onToggle={() => setApiKeyOpen((open) => !open)}
-        />
-      </form>
-
-      <div className={styles.workspace}>
-        {(videoOwner || status || error || running) && (
-          <div className={styles.scanMeta}>
-            {videoOwner && (
-              <p className={styles.videoOwner}>
-                Video channel:{" "}
-                <a
-                  href={`https://www.youtube.com/channel/${videoOwner.channelId}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {videoOwner.channelTitle || "Unknown channel"}
-                </a>
-                {" · "}excluded from results
-              </p>
-            )}
-            <ProgressIndicator
+        <div className={styles.workspace}>
+          <div className={styles.scanBar}>
+            <Header />
+            <ScanBar
+              videoUrl={videoUrl}
+              setVideoUrl={setVideoUrl}
               running={running}
-              progress={progress}
-              status={status}
-              error={error}
+              onStop={handleStop}
             />
           </div>
-        )}
-        <ResultsSection musicians={musicians} running={running} />
-      </div>
+
+          <ResultsSection musicians={musicians} running={running} />
+
+          {(videoOwner || status || error || running) && (
+            <div className={styles.scanMeta}>
+              {videoOwner && (
+                <p className={styles.videoOwner}>
+                  Video channel:{" "}
+                  <a
+                    href={`https://www.youtube.com/channel/${videoOwner.channelId}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {videoOwner.channelTitle || "Unknown channel"}
+                  </a>
+                  {" · "}excluded from results
+                </p>
+              )}
+              <ProgressIndicator
+                running={running}
+                progress={progress}
+                status={status}
+                error={error}
+              />
+            </div>
+          )}
+        </div>
+      </form>
     </div>
   );
 }
