@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import styles from "../../page.module.css";
 import { MUSICIAN_TYPES } from "../../lib/youtube";
 import { formatCount } from "../../utils/formatters";
@@ -21,6 +21,9 @@ const SORT_OPTIONS = [
   { value: "videos-asc", label: "Videos: low to high", field: "videoCount", dir: 1 },
 ];
 
+const DEFAULT_RANGE = [0, 100];
+const FALLBACK_MAX_SUBS = 1_000_000;
+
 function getSignalsSortLabel(typeFilter) {
   if (typeFilter === "all") return "Most flag terms";
   const type = TYPE_FILTERS.find((option) => option.id === typeFilter);
@@ -40,19 +43,91 @@ function positionToSubs(position, maxSubs) {
   if (position <= 0) return 0;
   if (position >= 100) return maxSubs;
   const value = Math.expm1((position / 100) * Math.log1p(maxSubs));
-  // Snap to 2 significant figures so the readout shows clean numbers.
   const magnitude = 10 ** Math.max(0, Math.floor(Math.log10(value)) - 1);
   return Math.round(value / magnitude) * magnitude;
+}
+
+function subsToPosition(subs, maxSubs) {
+  if (maxSubs <= 0 || subs <= 0) return 0;
+  if (subs >= maxSubs) return 100;
+  return (Math.log1p(subs) / Math.log1p(maxSubs)) * 100;
+}
+
+function parseSubsInput(raw) {
+  const cleaned = String(raw).replace(/,/g, "").trim().toLowerCase();
+  if (!cleaned) return null;
+  const match = cleaned.match(/^(\d+(?:\.\d+)?)\s*([kmb])?$/);
+  if (!match) {
+    const n = Number(cleaned);
+    return Number.isFinite(n) ? Math.max(0, Math.round(n)) : null;
+  }
+  const base = Number(match[1]);
+  const suffix = match[2];
+  const mult =
+    suffix === "k" ? 1_000 : suffix === "m" ? 1_000_000 : suffix === "b" ? 1_000_000_000 : 1;
+  return Math.max(0, Math.round(base * mult));
 }
 
 function SubscriberRangeSlider({ range, maxSubs, onChange }) {
   const [minPos, maxPos] = range;
   const minSubs = positionToSubs(minPos, maxSubs);
   const maxSubsValue = positionToSubs(maxPos, maxSubs);
+  const [minDraft, setMinDraft] = useState(String(minSubs));
+  const [maxDraft, setMaxDraft] = useState(String(maxSubsValue));
+  const [editing, setEditing] = useState(null);
+
+  useEffect(() => {
+    if (editing !== "min") setMinDraft(String(minSubs));
+  }, [minSubs, editing]);
+
+  useEffect(() => {
+    if (editing !== "max") setMaxDraft(String(maxSubsValue));
+  }, [maxSubsValue, editing]);
+
+  function commitMin(raw) {
+    const parsed = parseSubsInput(raw);
+    if (parsed == null) {
+      setMinDraft(String(minSubs));
+      setEditing(null);
+      return;
+    }
+    const capped = Math.min(parsed, maxSubsValue);
+    const nextPos = Math.min(subsToPosition(capped, maxSubs), maxPos);
+    onChange([nextPos, maxPos]);
+    setMinDraft(String(positionToSubs(nextPos, maxSubs)));
+    setEditing(null);
+  }
+
+  function commitMax(raw) {
+    const parsed = parseSubsInput(raw);
+    if (parsed == null) {
+      setMaxDraft(String(maxSubsValue));
+      setEditing(null);
+      return;
+    }
+    const capped = Math.max(parsed, minSubs);
+    const nextPos = Math.max(subsToPosition(capped, maxSubs), minPos);
+    onChange([minPos, nextPos]);
+    setMaxDraft(String(positionToSubs(nextPos, maxSubs)));
+    setEditing(null);
+  }
 
   return (
     <div className={styles.subsFilter}>
       <span className={styles.sortLabel}>Subscribers</span>
+      <input
+        className={styles.rangeInput}
+        type="text"
+        inputMode="numeric"
+        aria-label="Minimum subscribers"
+        value={minDraft}
+        onFocus={() => setEditing("min")}
+        onChange={(e) => setMinDraft(e.target.value)}
+        onBlur={(e) => commitMin(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+        }}
+      />
       <div className={styles.rangeSlider}>
         <div className={styles.rangeTrack}>
           <div
@@ -66,7 +141,6 @@ function SubscriberRangeSlider({ range, maxSubs, onChange }) {
           min={0}
           max={100}
           value={minPos}
-          // Keep the min handle grabbable when both handles sit at the far right.
           style={minPos > 90 ? { zIndex: 3 } : undefined}
           aria-label="Minimum subscribers"
           aria-valuetext={`${formatCount(minSubs)} subscribers`}
@@ -87,9 +161,19 @@ function SubscriberRangeSlider({ range, maxSubs, onChange }) {
           }
         />
       </div>
-      <span className={styles.rangeReadout}>
-        {formatCount(minSubs)} – {formatCount(maxSubsValue)}
-      </span>
+      <input
+        className={styles.rangeInput}
+        type="text"
+        inputMode="numeric"
+        aria-label="Maximum subscribers"
+        value={maxDraft}
+        onFocus={() => setEditing("max")}
+        onChange={(e) => setMaxDraft(e.target.value)}
+        onBlur={(e) => commitMax(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+        }}
+      />
     </div>
   );
 }
@@ -109,7 +193,6 @@ function sortMusicians(musicians, sortValue, typeFilter) {
     const bVal = Number(b[option.field]);
     const aMissing = !Number.isFinite(aVal);
     const bMissing = !Number.isFinite(bVal);
-    // Channels with hidden/unknown counts always sink to the bottom.
     if (aMissing && bMissing) return 0;
     if (aMissing) return 1;
     if (bMissing) return -1;
@@ -117,32 +200,41 @@ function sortMusicians(musicians, sortValue, typeFilter) {
   });
 }
 
-function clamp(value, lo, hi) {
-  return Math.min(Math.max(value, lo), hi);
-}
-
-// Round to 2 significant figures so dragged values look clean (e.g. 1300, not 1287).
-function roundNice(value) {
-  if (value < 100) return Math.round(value);
-  const magnitude = 10 ** (Math.floor(Math.log10(value)) - 1);
-  return Math.round(value / magnitude) * magnitude;
-}
-
 export default function ResultsSection({ musicians, running }) {
   const [sortBy, setSortBy] = useState("subs-desc");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [subsRange, setSubsRange] = useState(DEFAULT_RANGE);
+
+  const maxSubs = useMemo(() => {
+    let peak = 0;
+    for (const m of musicians) {
+      const n = Number(m.subscribers);
+      if (Number.isFinite(n) && n > peak) peak = n;
+    }
+    return Math.max(peak, FALLBACK_MAX_SUBS);
+  }, [musicians]);
+
+  useEffect(() => {
+    setSubsRange(DEFAULT_RANGE);
+  }, [musicians]);
 
   const visible = useMemo(() => {
-    const filtered =
-      typeFilter === "all"
-        ? musicians
-        : musicians.filter((m) => m.types?.includes(typeFilter));
+    const [minPos, maxPos] = subsRange;
+    const minSubs = positionToSubs(minPos, maxSubs);
+    const maxSubsValue = positionToSubs(maxPos, maxSubs);
+
+    const filtered = musicians.filter((m) => {
+      if (typeFilter !== "all" && !m.types?.includes(typeFilter)) return false;
+      const subs = Number(m.subscribers);
+      if (!Number.isFinite(subs)) return minPos === 0;
+      return subs >= minSubs && subs <= maxSubsValue;
+    });
+
     return sortMusicians(filtered, sortBy, typeFilter);
-  }, [musicians, sortBy, typeFilter]);
+  }, [musicians, sortBy, typeFilter, subsRange, maxSubs]);
 
   return (
     <main className={styles.right}>
-      {/* ===== Header: title + filter/sort controls ===== */}
       <div className={styles.resultsHeader}>
         <h2 className={styles.resultsTitle}>Musicians</h2>
 
@@ -179,9 +271,13 @@ export default function ResultsSection({ musicians, running }) {
                   ))}
                 </select>
               </label>
+              <SubscriberRangeSlider
+                range={subsRange}
+                maxSubs={maxSubs}
+                onChange={setSubsRange}
+              />
             </>
           )}
-          {/* --- Results count pill --- */}
           <span className={styles.resultsCount}>
             {musicians.length
               ? `${visible.length} of ${musicians.length} shown`
@@ -190,7 +286,6 @@ export default function ResultsSection({ musicians, running }) {
         </div>
       </div>
 
-      {/* ===== Results: musician cards, or empty state ===== */}
       <div className={styles.resultsList}>
         {visible.length === 0 ? (
           <div className={styles.empty}>
