@@ -6,9 +6,9 @@ export default function Tools() {
     <section id="tools" className={styles.tools}>
       <h2 className={styles.sectionTitle}>Tools</h2>
       <div className={styles.toolGrid}>
-        <Link href="/artist-finder" className={styles.toolCard}>
+        <Link href="/dashboard" className={styles.toolCard}>
           <div className={styles.toolHeader}>
-            <h3 className={styles.toolName}>Artist Finder</h3>
+            <h3 className={styles.toolName}>Dashboard</h3>
             <span className={styles.toolBadge}>Live</span>
           </div>
           <p className={styles.toolTagline}>

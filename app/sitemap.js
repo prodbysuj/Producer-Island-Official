@@ -17,7 +17,7 @@ export default async function sitemap() {
       priority: 1,
     },
     {
-      url: `${BASE_URL}/artist-finder`,
+      url: `${BASE_URL}/dashboard`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.9,

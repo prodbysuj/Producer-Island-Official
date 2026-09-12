@@ -11,20 +11,17 @@ import {
   YouTubeApiError,
 } from "../lib/youtube";
 import { formatApiError } from "../utils/formatters";
-import Header from "../components/artist-finder/Header";
-import ScanBar from "../components/artist-finder/ScanBar";
-import ApiKeyPanel from "../components/artist-finder/ApiKeyPanel";
-import SettingsPanel from "../components/artist-finder/SettingsPanel";
-import ProgressIndicator from "../components/artist-finder/ProgressIndicator";
-import ResultsSection from "../components/artist-finder/ResultsSection";
+import { useYoutubeApiKey } from "../lib/youtubeApiKey";
+import Header from "../components/dashboard/Header";
+import ScanBar from "../components/dashboard/ScanBar";
+import ProgressIndicator from "../components/dashboard/ProgressIndicator";
+import ResultsSection from "../components/dashboard/ResultsSection";
 
 const MAX_COMMENTS = 1001;
 const RECENT_UPLOADS = 20;
 
 export default function ArtistFinderClient() {
-  const [apiKey, setApiKey] = useState("");
-  const [apiKeyOpen, setApiKeyOpen] = useState(true);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { apiKey } = useYoutubeApiKey();
   const [videoUrl, setVideoUrl] = useState("");
   const [musicians, setMusicians] = useState([]);
   const [videoOwner, setVideoOwner] = useState(null);
@@ -44,8 +41,7 @@ export default function ArtistFinderClient() {
     setProgress({ done: 0, total: 0 });
 
     if (!apiKey.trim()) {
-      setApiKeyOpen(true);
-      setError("Enter your YouTube Data API key.");
+      setError("Add a YouTube Data API key in Settings.");
       return;
     }
 
@@ -74,7 +70,7 @@ export default function ArtistFinderClient() {
         signal: controller.signal,
         onProgress: ({ scanned, uniqueChannels }) => {
           setStatus(
-            `Scanned ${scanned} comments, found ${uniqueChannels} unique channels…`
+            `Scanned ${scanned} comments, found ${uniqueChannels} unique channels…`,
           );
           setProgress({ done: scanned, total: MAX_COMMENTS });
         },
@@ -86,7 +82,7 @@ export default function ArtistFinderClient() {
 
       if (!channelIds.length) {
         setError(
-          "No commenter channels found — comments may be disabled on this video."
+          "No commenter channels found — comments may be disabled on this video.",
         );
         return;
       }
@@ -118,7 +114,7 @@ export default function ArtistFinderClient() {
       const found = results.filter((c) => c.isMusician);
       setMusicians(found);
       setStatus(
-        `Done — ${found.length} musician${found.length === 1 ? "" : "s"} found out of ${results.length} channels.`
+        `Done — ${found.length} musician${found.length === 1 ? "" : "s"} found out of ${results.length} channels.`,
       );
     } catch (err) {
       if (err.name === "AbortError") {
@@ -138,66 +134,43 @@ export default function ArtistFinderClient() {
     abortRef.current?.abort();
   }
 
-  const sideRailOpen = apiKeyOpen || settingsOpen;
-
   return (
-    <div
-      className={`${styles.shell} ${sideRailOpen ? "" : styles.shellPanelClosed}`}
-    >
-      <form className={styles.controls} onSubmit={handleGo}>
-        <div className={styles.sideRail}>
-          <ApiKeyPanel
-            apiKey={apiKey}
-            setApiKey={setApiKey}
-            running={running}
-            open={apiKeyOpen}
-            onToggle={() => setApiKeyOpen((open) => !open)}
-          />
-
-          <SettingsPanel
-            open={settingsOpen}
-            onToggle={() => setSettingsOpen((open) => !open)}
-          />
-        </div>
-
-        <div className={styles.workspace}>
-          <div className={styles.scanBar}>
-            <Header />
-            <ScanBar
-              videoUrl={videoUrl}
-              setVideoUrl={setVideoUrl}
-              running={running}
-              onStop={handleStop}
-            />
-          </div>
-
-          <ResultsSection musicians={musicians} running={running} />
-
-          {(videoOwner || status || error || running) && (
-            <div className={styles.scanMeta}>
-              {videoOwner && (
-                <p className={styles.videoOwner}>
-                  Video channel:{" "}
-                  <a
-                    href={`https://www.youtube.com/channel/${videoOwner.channelId}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {videoOwner.channelTitle || "Unknown channel"}
-                  </a>
-                  {" · "}excluded from results
-                </p>
-              )}
-              <ProgressIndicator
-                running={running}
-                progress={progress}
-                status={status}
-                error={error}
-              />
-            </div>
-          )}
-        </div>
+    <>
+      <form className={styles.scanBar} onSubmit={handleGo}>
+        <Header />
+        <ScanBar
+          videoUrl={videoUrl}
+          setVideoUrl={setVideoUrl}
+          running={running}
+          onStop={handleStop}
+        />
       </form>
-    </div>
+
+      <ResultsSection musicians={musicians} running={running} />
+
+      {(videoOwner || status || error || running) && (
+        <div className={styles.scanMeta}>
+          {videoOwner && (
+            <p className={styles.videoOwner}>
+              Video channel:{" "}
+              <a
+                href={`https://www.youtube.com/channel/${videoOwner.channelId}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {videoOwner.channelTitle || "Unknown channel"}
+              </a>
+              {" · "}excluded from results
+            </p>
+          )}
+          <ProgressIndicator
+            running={running}
+            progress={progress}
+            status={status}
+            error={error}
+          />
+        </div>
+      )}
+    </>
   );
 }

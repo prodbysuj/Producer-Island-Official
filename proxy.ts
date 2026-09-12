@@ -1,9 +1,6 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
-import { updateSession } from "@/utils/supabase/middleware";
 
-export default clerkMiddleware(async (_auth, request) => {
-  return await updateSession(request);
-});
+export default clerkMiddleware();
 
 export const config = {
   matcher: [
