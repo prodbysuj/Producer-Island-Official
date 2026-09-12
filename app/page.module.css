@@ -5,10 +5,11 @@
   height: calc(100vh - var(--nav-height));
   overflow: hidden;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+  transition: grid-template-columns 0.2s ease;
 }
 
 .shellPanelClosed {
-  grid-template-columns: 48px 1fr;
+  grid-template-columns: 52px 1fr;
 }
 
 .controls {
@@ -58,8 +59,47 @@
 }
 
 .sidebarHeader {
-  padding: 1.1rem 1rem 0.85rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1.1rem 0.75rem 0.85rem 1rem;
   border-bottom: 1px solid var(--theme-border, #e8e8e8);
+}
+
+.sidebarToggle {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--theme-border, #ddd);
+  border-radius: 6px;
+  background: var(--theme-input-bg, #fff);
+  color: var(--theme-text-secondary, #555);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sidebarToggle:hover {
+  background: var(--theme-hover-bg, #f5f5f5);
+  color: var(--theme-foreground, #111);
+}
+
+.sideRailCollapsed .sidebarHeader {
+  justify-content: center;
+  padding: 0.75rem 0.35rem;
+}
+
+.sideRailCollapsed .sidebarNav {
+  padding: 0.55rem 0.35rem;
+}
+
+.sideRailCollapsed .sidebarLink {
+  padding: 0.55rem 0.2rem;
+  text-align: center;
 }
 
 .sidebarEyebrow {
@@ -368,6 +408,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -384,7 +425,7 @@
 .right {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   padding: 2rem;
   min-height: 0;
   overflow: hidden;
@@ -898,9 +939,21 @@
   white-space: nowrap;
 }
 
+.resultsWithAd {
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .resultsList {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
@@ -1037,9 +1090,8 @@
   .shellPanelClosed {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
-    height: auto;
-    min-height: calc(100vh - var(--nav-height));
-    overflow: visible;
+    height: calc(100vh - var(--nav-height));
+    overflow: hidden;
   }
 
   .sideRail,
@@ -1054,6 +1106,10 @@
   }
 
   .sidebarHeader {
+    display: none;
+  }
+
+  .sidebarToggle {
     display: none;
   }
 
@@ -1114,7 +1170,7 @@
   }
 
   .right {
-    min-height: 50vh;
+    min-height: 0;
   }
 
   .resultsList {
@@ -1133,6 +1189,17 @@
 
 :global([data-theme="dark"]) .sidebarHeader {
   border-color: #222;
+}
+
+:global([data-theme="dark"]) .sidebarToggle {
+  background: #1a1a1a;
+  border-color: #333;
+  color: #d4d4d8;
+}
+
+:global([data-theme="dark"]) .sidebarToggle:hover {
+  background: #252525;
+  color: #ededed;
 }
 
 :global([data-theme="dark"]) .sidebarTitle,

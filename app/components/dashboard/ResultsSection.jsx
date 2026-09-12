@@ -5,6 +5,8 @@ import styles from "../../page.module.css";
 import { MUSICIAN_TYPES } from "../../lib/youtube";
 import { formatCount } from "../../utils/formatters";
 import MusicianCard from "./MusicianCard";
+import SidebarAd from "@/components/ads/SidebarAd";
+import adStyles from "@/components/ads/SidebarAd.module.css";
 
 const TYPE_FILTERS = [
   { id: "all", label: "All" },
@@ -286,20 +288,23 @@ export default function ResultsSection({ musicians, running }) {
         </div>
       </div>
 
-      <div className={styles.resultsList}>
-        {visible.length === 0 ? (
-          <div className={styles.empty}>
-            {running
-              ? "Scanning…"
-              : musicians.length > 0
-                ? "No musicians match these filters."
-                : "Musicians flagged by the algorithm will appear here."}
-          </div>
-        ) : (
-          visible.map((channel) => (
-            <MusicianCard key={channel.channelId} channel={channel} />
-          ))
-        )}
+      <div className={styles.resultsWithAd}>
+        <div className={styles.resultsList}>
+          {visible.length === 0 ? (
+            <div className={styles.empty}>
+              {running
+                ? "Scanning…"
+                : musicians.length > 0
+                  ? "No musicians match these filters."
+                  : "Musicians flagged by the algorithm will appear here."}
+            </div>
+          ) : (
+            visible.map((channel) => (
+              <MusicianCard key={channel.channelId} channel={channel} />
+            ))
+          )}
+        </div>
+        <SidebarAd slot="YOUR_AD_SLOT_ID" className={adStyles.onDashboard} />
       </div>
     </main>
   );

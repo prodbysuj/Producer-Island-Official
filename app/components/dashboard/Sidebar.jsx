@@ -5,18 +5,32 @@ import { usePathname } from "next/navigation";
 import styles from "../../page.module.css";
 
 const LINKS = [
-  { href: "/dashboard", label: "Finder", match: "exact" },
-  { href: "/dashboard/settings", label: "Settings", match: "prefix" },
+  { href: "/dashboard", label: "Finder", short: "F", match: "exact" },
+  { href: "/dashboard/settings", label: "Settings", short: "S", match: "prefix" },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ open = true, onToggle }) {
   const pathname = usePathname();
 
   return (
-    <aside className={styles.sideRail}>
+    <aside className={`${styles.sideRail} ${open ? "" : styles.sideRailCollapsed}`}>
       <div className={styles.sidebarHeader}>
-        <p className={styles.sidebarEyebrow}>Tool</p>
-        <p className={styles.sidebarTitle}>Dashboard</p>
+        {open && (
+          <div>
+            <p className={styles.sidebarEyebrow}>Tool</p>
+            <p className={styles.sidebarTitle}>Dashboard</p>
+          </div>
+        )}
+        <button
+          type="button"
+          className={styles.sidebarToggle}
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-label={open ? "Minimize sidebar" : "Expand sidebar"}
+          title={open ? "Minimize sidebar" : "Expand sidebar"}
+        >
+          {open ? "‹" : "›"}
+        </button>
       </div>
       <nav className={styles.sidebarNav} aria-label="Dashboard">
         {LINKS.map((link) => {
@@ -31,8 +45,9 @@ export default function Sidebar() {
               href={link.href}
               className={`${styles.sidebarLink} ${active ? styles.sidebarLinkActive : ""}`}
               aria-current={active ? "page" : undefined}
+              title={link.label}
             >
-              {link.label}
+              {open ? link.label : link.short}
             </Link>
           );
         })}

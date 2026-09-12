@@ -1,0 +1,50 @@
+.shell {
+  display: flex;
+  align-items: stretch;
+  min-height: calc(100vh - var(--nav-height));
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.rail {
+  flex: 0 0 220px;
+  align-self: flex-start;
+  width: 220px;
+  max-width: 220px;
+  padding: 0.75rem 0 0 0.75rem;
+  overflow: hidden;
+}
+
+.light {
+  background: transparent;
+}
+
+.dark {
+  padding: 1.25rem 0.75rem 1.25rem 0.5rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0a0a0c;
+}
+
+.unitWrap {
+  width: 100%;
+  max-height: 600px;
+  overflow: hidden;
+}
+
+.unit {
+  min-height: 200px;
+  max-width: 100%;
+}
+
+.onDashboard {
+  padding: 0 0 0 0.75rem;
+}
+
+@media (max-width: 1100px) {
+  .rail {
+    display: none;
+  }
+}

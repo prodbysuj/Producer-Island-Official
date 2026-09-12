@@ -1,21 +1,35 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import styles from "../../page.module.css";
 import { YoutubeApiKeyProvider, useYoutubeApiKey } from "../../lib/youtubeApiKey";
 import Sidebar from "./Sidebar";
+
+const SIDEBAR_STORAGE = "pi-dashboard-sidebar";
 
 function ArtistFinderChrome({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   const { ready, hasKey } = useYoutubeApiKey();
   const onSetup = pathname === "/dashboard/setup";
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme") || "light";
     document.documentElement.setAttribute("data-theme", savedTheme);
+    if (localStorage.getItem(SIDEBAR_STORAGE) === "closed") {
+      setSidebarOpen(false);
+    }
   }, []);
+
+  function toggleSidebar() {
+    setSidebarOpen((open) => {
+      const next = !open;
+      localStorage.setItem(SIDEBAR_STORAGE, next ? "open" : "closed");
+      return next;
+    });
+  }
 
   useEffect(() => {
     if (!ready) return;
@@ -39,8 +53,8 @@ function ArtistFinderChrome({ children }) {
   }
 
   return (
-    <div className={styles.shell}>
-      <Sidebar />
+    <div className={`${styles.shell} ${sidebarOpen ? "" : styles.shellPanelClosed}`}>
+      <Sidebar open={sidebarOpen} onToggle={toggleSidebar} />
       <div className={styles.workspace}>{children}</div>
     </div>
   );
