@@ -824,12 +824,87 @@
   box-shadow: 0 0 0 3px var(--ring);
 }
 
-.typeButtons {
+.keywordBar {
   display: flex;
+  align-items: center;
   gap: 0.35rem;
+  flex-shrink: 0;
+  margin-bottom: 0.75rem;
+  min-width: 0;
 }
 
-.typeButton {
+/* The row under the keyword chips: subscriber slider on the left,
+   sort controls pushed to the right. */
+.controlsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  flex-shrink: 0;
+  margin-bottom: 1.25rem;
+}
+
+.controlsGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+/* The chips live on one line that slides sideways. The scrollbar is hidden
+   because the arrow buttons are the intended control. */
+.keywordTrack {
+  display: flex;
+  gap: 0.35rem;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.keywordTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.keywordArrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1.85rem;
+  height: 1.85rem;
+  font-size: 1rem;
+  line-height: 1;
+  font-family: inherit;
+  border: none;
+  border-radius: 8px;
+  background: #e8e8ec;
+  color: #555;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    opacity 0.15s;
+}
+
+.keywordArrow:hover:not(:disabled) {
+  background: #ddd;
+}
+
+.keywordArrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.keywordChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+  white-space: nowrap;
   padding: 0.4rem 0.75rem;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -844,12 +919,18 @@
     color 0.15s;
 }
 
-.typeButton:hover {
+.keywordChip:hover {
   background: #ddd;
 }
 
-.typeButtonActive,
-.typeButtonActive:hover {
+.keywordChipCount {
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.65;
+}
+
+.keywordChipActive,
+.keywordChipActive:hover {
   background: #1a1a1a;
   color: #fff;
 }
@@ -1389,17 +1470,19 @@
   background: #1a1a1a;
 }
 
-:global([data-theme="dark"]) .typeButton {
+:global([data-theme="dark"]) .keywordChip,
+:global([data-theme="dark"]) .keywordArrow {
   background: rgba(255, 255, 255, 0.08);
   color: #d4d4d8;
 }
 
-:global([data-theme="dark"]) .typeButton:hover {
+:global([data-theme="dark"]) .keywordChip:hover,
+:global([data-theme="dark"]) .keywordArrow:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.14);
 }
 
-:global([data-theme="dark"]) .typeButtonActive,
-:global([data-theme="dark"]) .typeButtonActive:hover {
+:global([data-theme="dark"]) .keywordChipActive,
+:global([data-theme="dark"]) .keywordChipActive:hover {
   background: #ededed;
   color: #111;
 }

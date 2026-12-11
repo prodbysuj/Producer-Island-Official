@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import styles from "../../page.module.css";
 
 const LINKS = [
-  { href: "/dashboard", label: "Finder", short: "F", match: "exact" },
+  { href: "/dashboard", label: "Comment Scraper", short: "CS", match: "exact" },
   { href: "/dashboard/settings", label: "Settings", short: "S", match: "prefix" },
 ];
 

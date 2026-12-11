@@ -1,13 +1,7 @@
 // YouTube Data API v3 — comment scraping, channel enrichment, musician scoring.
 // Runs client-side with the user's own API key.
 
-import {
-  MUSICIAN_KEYWORDS,
-  PRODUCER_KEYWORDS,
-  RAPPER_KEYWORDS,
-  SINGER_KEYWORDS,
-  matchKeywords,
-} from "./keywords";
+import { keywords, sideKeywords, matchKeywords } from "./keywords";
 
 const BASE = "https://www.googleapis.com/youtube/v3";
 
@@ -209,12 +203,8 @@ export async function getTopViewedAmong({ apiKey, videoInfos }) {
   }
 }
 
-export const MUSICIAN_TYPES = [
-  { id: "producer", label: "Producer", keywords: PRODUCER_KEYWORDS },
-  { id: "rapper", label: "Rapper", keywords: RAPPER_KEYWORDS },
-  { id: "singer", label: "Singer", keywords: SINGER_KEYWORDS },
-];
-
+// Checks a channel's name and its recent video titles against the keyword
+// lists. Only a MAIN term can flag a channel as a musician.
 export function scoreMusicianSignal({
   name,
   mostRecentTitle,
@@ -222,25 +212,25 @@ export function scoreMusicianSignal({
 }) {
   const text = `${name || ""} || ${mostRecentTitle || ""} || ${topViewedTitle || ""}`;
 
-  const matchedKeywords = matchKeywords(text, MUSICIAN_KEYWORDS);
+  const matchedKeywords = matchKeywords(text, keywords);
   const isMusician = matchedKeywords.length > 0;
 
-  const types = [];
-  const matchedCategoryKeywords = {};
-
-  for (const type of MUSICIAN_TYPES) {
-    const hits = matchKeywords(text, type.keywords);
-    if (hits.length > 0) {
-      types.push(type.id);
-      matchedCategoryKeywords[type.id] = hits;
-    }
-  }
+  // Side terms are genres and descriptors. On their own they'd flag plenty of
+  // reaction, playlist and gaming channels, so they're only collected once a
+  // main term has already matched. An unflagged channel gets none.
+  const matchedSideKeywords = isMusician
+    ? matchKeywords(text, sideKeywords)
+    : [];
 
   return {
     isMusician,
-    types,
     matchedKeywords,
-    matchedCategoryKeywords,
+    matchedSideKeywords,
+    // What the dashboard displays: main terms first, then side terms. Both
+    // render as identical chips, so this is the one list the UI reads.
+    matchedTerms: [...matchedKeywords, ...matchedSideKeywords],
+    // Strength stays based on main terms only, since side terms don't speak
+    // to whether this really is a musician.
     strength: Math.min(matchedKeywords.length, 5),
   };
 }

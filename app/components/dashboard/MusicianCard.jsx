@@ -1,18 +1,9 @@
 import styles from "../../page.module.css";
 import { formatCount } from "../../utils/formatters";
-import { MUSICIAN_TYPES } from "../../lib/youtube";
-
-const TYPE_LABELS = Object.fromEntries(
-  MUSICIAN_TYPES.map(({ id, label }) => [id, label])
-);
 
 export default function MusicianCard({ channel }) {
-  const categoryMatches = channel.types?.flatMap((typeId) =>
-    (channel.matchedCategoryKeywords?.[typeId] || []).map((keyword) => ({
-      typeId,
-      keyword,
-    }))
-  );
+  // Main terms first, then the genre and descriptor side terms.
+  const matched = channel.matchedTerms || [];
 
   return (
     <a
@@ -50,22 +41,12 @@ export default function MusicianCard({ channel }) {
               {channel.topViewedTitle}
             </p>
           )}
-        {channel.types?.length > 0 && (
-          <div className={styles.typeTags}>
-            {channel.types.map((typeId) => (
-              <span key={typeId} className={styles.typeTag}>
-                {TYPE_LABELS[typeId]}
-              </span>
-            ))}
-          </div>
-        )}
-        {categoryMatches?.length > 0 && (
+        {matched.length > 0 && (
           <p className={styles.keywords}>
-            {categoryMatches
-              .slice(0, 4)
-              .map(({ typeId, keyword }) => `${TYPE_LABELS[typeId]}: ${keyword}`)
-              .join(" · ")}
-            {categoryMatches.length > 4 ? "…" : ""}
+            {/* Only the first four, so a channel matching a dozen terms
+                doesn't stretch the card. The "…" hints there are more. */}
+            {matched.slice(0, 4).join(" · ")}
+            {matched.length > 4 ? " …" : ""}
           </p>
         )}
       </div>

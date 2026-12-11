@@ -1,86 +1,119 @@
-// MUSICIAN_KEYWORDS flags a channel as a musician.
-// PRODUCER_KEYWORDS / RAPPER_KEYWORDS / SINGER_KEYWORDS assign categories only —
-// a musician can match several categories, or none.
+// Two lists decide whether a channel is a musician and what we show about it.
+//
+//   keywords     — MAIN terms. Finding one of these is what flags a channel.
+//
+//   sideKeywords — SIDE terms: genres and descriptive words. These never flag
+//                  a channel on their own, because reaction, playlist and
+//                  gaming channels say "trap" or "chill" all the time. They
+//                  are only counted once a main term has already matched.
+//
+// Both lists display identically in the dashboard's keyword bar.
+//
+// Matching is case-insensitive SUBSTRING matching, which has two consequences.
+// Short terms are risky: "pop" matches "popular", "raw" matches "strawberry".
+// And a term must not contain another term from either list, or one word in a
+// title produces two chips.
 
-export function matchKeywords(text, keywords) {
+export function matchKeywords(text, keywordList) {
   const normalized = (text || "").toLowerCase();
-  return keywords.filter((word) => normalized.includes(word.toLowerCase()));
+  return keywordList.filter((word) => normalized.includes(word.toLowerCase()));
 }
 
-export const MUSICIAN_KEYWORDS = [
+export const keywords = [
+  // Production / beat-selling
   "prod.",
   "type beat",
-  "official video",
-  "official audio",
-  "lyrics",
+  "instrumental",
+  "piano",
+  "guitar",
   "visualizer",
   "freestyle",
   "remix",
+  "cover",
   "acoustic",
   "acústico",
-  "cover",
-  "instrumental",
-  "feat",
-  "ft.",
-  "single",
-  "album",
-  "out now",
-  "mixtape",
-  "rap",
+  "afrobeat",
+  "reggaeton",
+  "sertanejo",
+  "punjabi",
+];
+
+export const sideKeywords = [
+  // Genres.
+  // "rap" is deliberately absent: it sits inside "trap", so every trap title
+  // would produce both chips. "amapiano" is absent for the same reason, since
+  // it contains the main term "piano".
   "hip hop",
   "trap",
   "drill",
   "r&b",
-  "sertanejo",
-  "punjabi",
-  "afrobeat",
-  "reggaeton",
+  "soul",
+  "funk",
+  "jazz",
+  "blues",
+  "gospel",
+  "indie",
+  "punk",
+  "metal",
+  "country",
+  "classical",
+  "orchestral",
+  "boom bap",
+  "lo-fi",
+  "lofi",
+  "phonk",
+  "plugg",
+  "hyperpop",
+  "k-pop",
+  "synthwave",
+  "vaporwave",
+  "house music",
+  "afro house",
+  "techno",
+  "dubstep",
+  "drum and bass",
+  "garage",
+  "dancehall",
+  "grime",
+  "jersey club",
+  "bollywood",
+  "salsa",
+  "bachata",
+  "cumbia",
+  "corrido",
+
+  // Descriptive words, the adjectives that fill out beat and song titles
   "melodic",
-  "piano",
-  "guitar",
-  "soundcloud",
-  "spotify",
-  "apple music",
-  "stream",
-  "music",
-  "beats",
-  "studio",
-  "official",
-];
-
-export const PRODUCER_KEYWORDS = [
-  "prod.",
-  "type beat",
-  "melodic",
-  "piano",
-  "guitar",
-  "[FREE]",
-  "(free)",
-  "(Free)",
-  "free for profit",
-  'remix',
-];
-
-export const RAPPER_KEYWORDS = [
-  "official video",
-  "official music video",
-  "official audio",
-  "lyrics",
-  "visualizer",
-  "freestyle",
-  "feat",
-  "ft.",
-  "single",
-  "album",
-  "mixtape",
-  "rap",
-  "soundcloud",
-  "spotify",
-  "apple music",
-];
-
-export const SINGER_KEYWORDS = [
-  "acoustic",
-  "acústico",
-  "cover",
+  "dark",
+  "sad",
+  "chill",
+  "smooth",
+  "hard",
+  "aggressive",
+  "ambient",
+  "mellow",
+  "upbeat",
+  "uplifting",
+  "dreamy",
+  "moody",
+  "gritty",
+  "groovy",
+  "bouncy",
+  "hypnotic",
+  "atmospheric",
+  "cinematic",
+  "epic",
+  "emotional",
+  "romantic",
+  "energetic",
+  "relaxing",
+  "nostalgic",
+  "ethereal",
+  "haunting",
+  "heavy",
+  "deep",
+  "slow",
+  "bright",
+  "warm",
+  "hazy",
 ];
