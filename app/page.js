@@ -1,7 +1,6 @@
 import Image from "next/image";
 import styles from "./landing.module.css";
 import Hero from "./components/landing/Hero";
-import Tools from "./components/landing/Tools";
 import Features from "./components/landing/Features";
 import Footer from "./components/layout/Footer";
 
@@ -19,7 +18,6 @@ export default function Home() {
         />
       </div>
       <Features />
-      <Tools />
       <Footer />
     </div>
   );

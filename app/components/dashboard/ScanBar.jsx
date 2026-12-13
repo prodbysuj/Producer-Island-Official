@@ -5,17 +5,19 @@ export default function ScanBar({
   setVideoUrl,
   running,
   onStop,
+  label = "Video URL or ID",
+  placeholder = "Paste a YouTube video URL or ID",
 }) {
   return (
     <div className={styles.scanRow}>
       <label className={styles.srOnly} htmlFor="video-url">
-        Video URL or ID
+        {label}
       </label>
       <input
         id="video-url"
         className={styles.input}
         type="text"
-        placeholder="Paste a YouTube video URL or ID"
+        placeholder={placeholder}
         value={videoUrl}
         disabled={running}
         onChange={(e) => setVideoUrl(e.target.value)}
