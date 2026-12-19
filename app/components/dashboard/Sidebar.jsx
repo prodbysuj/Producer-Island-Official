@@ -6,6 +6,7 @@ import styles from "../../page.module.css";
 
 const LINKS = [
   { href: "/dashboard", label: "Comment Scraper", short: "CS", match: "exact" },
+  { href: "/dashboard/search-finder", label: "Search Finder", short: "SF", match: "prefix" },
   { href: "/dashboard/settings", label: "Settings", short: "S", match: "prefix" },
 ];
 

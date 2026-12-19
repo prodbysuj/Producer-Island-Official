@@ -7,8 +7,6 @@ import styles from "./Navbar.module.css";
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/dashboard", label: "Dashboard" },
-  { href: "/#tools", label: "Tools" },
-  { href: "/blog", label: "Blog" },
 ];
 
 export default function NavLinks() {
